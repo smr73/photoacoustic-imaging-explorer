@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photoacoustic Imaging Explorer</title>
+<meta name="author" content="Mohsen Ranjbaran">
+<meta name="description" content="Interactive lessons on photoacoustic imaging. Fire a laser pulse, watch a hidden blood vessel appear, and explore the physics from first look to graduate level.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Photoacoustic Imaging Explorer">
+<meta property="og:description" content="Fire a laser pulse, watch a hidden blood vessel appear, then take detectors away and see what vanishes. Interactive lessons by Mohsen Ranjbaran.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2335091a'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%238fe6ef' stroke-width='3' stroke-dasharray='4 2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23ff8a5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&family=Familjen+Grotesk:wght@500;600;700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Light is warm, sound is cyan, images are blood to bone: the same code everywhere in the app. */
+:root{color-scheme:light dark;--wine:#35091a;--well:#17030b;--line:#7a3347;--bone:#fff0e6;--soft:#eebfb2;--light:#ff8a5c;--sound:#8fe6ef;
+--bg:light-dark(#f9ddd2,#23060f);--ink:light-dark(#35091a,#ffeade);--mute:light-dark(#74384a,#dba79f);--rule:light-dark(#d9a596,#6a2a3c);--key:light-dark(#a5203a,#ff9d78);--panel:light-dark(#fdeee7,#33101c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cap b,.brand{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,3.5vw,46px);font-weight:700;letter-spacing:-.015em}h2{font-size:clamp(27px,2.8vw,36px);font-weight:700;letter-spacing:-.01em}h3{font-size:20px;font-weight:600}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}[hidden]{display:none!important}
+.wrap{max-width:1280px;margin:auto;padding-inline:max(16px,3vw)}
+:focus-visible{outline:3px solid var(--sound);outline-offset:3px;border-radius:4px}.paper :focus-visible,dialog :focus-visible{outline-color:var(--key)}
+.stage{background:var(--wine);color:var(--bone)}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button:hover{border-color:currentColor}button.go{background:var(--light);border-color:var(--light);color:#2a0510}button.go:hover{background:#ffa57f}
+.paper button.try{border-color:var(--key);color:var(--key)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<style>
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:var(--bone);color:var(--wine);padding:12px}
+header .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px}
+.brand{font-weight:700;font-size:18px;margin-right:auto}
+.lv{display:flex;gap:2px}.lv button{border:0;border-radius:0;padding-inline:14px;color:var(--soft);border-bottom:3px solid transparent}.lv button[aria-current=page]{color:var(--bone);border-color:var(--light)}
+@media(max-width:760px){.lv{order:3;width:100%}.lv button{flex:1;padding-inline:4px}header .wrap{padding-bottom:0;gap:4px 8px}.brand{font-size:16px}#srcBtn,#reset{font-size:14px;padding:8px 10px}}
+@media(min-width:761px) and (max-width:1080px){.lv{order:3;width:100%}header .wrap{padding-bottom:0}}
+@media(max-width:560px){.brand{width:100%}.lv button{flex:auto;font-size:15px;padding-inline:3px}}
+</style>
+<header class="stage"><div class="wrap">
+ <span class="brand">Photoacoustic Imaging Explorer</span>
+ <nav class="lv" aria-label="Levels and creator"><button data-lv="beginner">Beginner</button><button data-lv="intermediate">Intermediate</button><button data-lv="advanced">Advanced</button><button data-lv="about">About</button></nav>
+ <button id="reset">Start over</button><button id="srcBtn">Model and sources</button>
+</div></header>
+<main id="main" tabindex="-1">
+<style>
+main:focus{outline:0}
+.stage .wrap{padding-block:18px 26px}
+.hero{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1fr) minmax(0,1fr);gap:14px 26px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px;align-self:stretch}
+.side h1{font-size:clamp(30px,2.8vw,38px)}.side .in{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+figure{margin:0}figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-bottom:6px;font-weight:600}figcaption small{font-weight:400;font-size:14px;color:var(--soft)}
+canvas{display:block;width:100%;border-radius:6px;background:var(--well)}
+.sq canvas{aspect-ratio:1}.wide canvas{aspect-ratio:6/5}
+#cTissue{touch-action:pan-y;cursor:grab}
+.cap{min-height:104px;border-top:3px solid var(--light);padding-top:12px}.cap.snd{border-color:var(--sound)}.cap b{display:block;font-size:25px;font-weight:600;padding-bottom:6px}.cap span{color:var(--soft)}
+.strip{grid-column:1/-1}#cTrace{height:150px}
+.time{grid-column:1/-1;display:grid;gap:2px}
+.steps{display:flex}.steps button{border:0;border-radius:0;padding:6px 4px;font-size:15px;color:var(--soft);text-align:left;border-top:3px solid var(--line);line-height:1.15}.steps button[aria-current=step]{color:var(--bone);border-color:var(--light)}
+.time{order:2}.view{order:3}.strip{order:4}.view{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:12px 28px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.view.nudge{border-top:3px solid var(--sound)}
+.ctl{display:grid;gap:0}.ctl label,.ctl .lab{display:flex;justify-content:space-between;gap:12px;font-weight:600}.ctl output{flex:none;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;color:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--bone);border:4px solid var(--light)}input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bone);border:4px solid var(--light)}
+input.s::-webkit-slider-thumb{border-color:#36b3c2}input.s::-moz-range-thumb{border-color:#36b3c2}
+.paper input[type=range]::-webkit-slider-runnable-track{background:var(--rule)}.paper input[type=range]::-moz-range-track{background:var(--rule)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}.seg button{padding:8px 10px;font-size:15px;font-weight:400}.seg button[aria-pressed=true]{background:var(--bone);color:var(--wine);font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--light);margin:0;flex:none}
+.big{font:700 34px/1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--line);margin-top:20px}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}details ul{margin:0 0 12px;padding-left:20px;max-width:80ch}
+@media(max-width:1000px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.side{grid-column:1/-1}.cap{min-height:92px}.view{grid-template-columns:repeat(2,minmax(0,1fr))}.view>:last-child{grid-column:1/-1}}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr);gap:12px}.hero .sq{width:min(100%,33svh);margin-inline:auto}.side{display:contents}.side .row{order:-1}.side h1{order:-2}.cap{min-height:0}.sq figcaption{font-size:15px;white-space:nowrap}.view{order:2}.time{order:3}.hero .hide.in{display:none}.view{grid-template-columns:minmax(0,1fr)}.steps button{font-size:13px}.cap b{font-size:22px}.side{gap:12px}#cTrace{height:130px}}
+/* capture view: one clean frame for a screen recording */
+body.capture{overflow:hidden}body.capture header,body.capture .paper,body.capture .hide,body.capture details{display:none!important}
+body.capture #v-beginner .stage{position:fixed;inset:0;z-index:5;display:grid;align-content:center}
+body.capture .wrap{width:100%;max-width:min(1500px,calc((100svh - 190px)*2 + 60px));padding-block:8px}
+body.capture .hero{grid-template-columns:repeat(2,minmax(0,1fr))}body.capture .side{grid-column:1/-1;display:block}
+body.capture .cap{min-height:96px;border:0;padding:0;text-align:center}body.capture .cap b{font-size:clamp(25px,3.6vw,46px)}body.capture .cap span{font-size:clamp(17px,1.7vw,22px);max-width:none}
+#exit,#again{display:none;position:fixed;right:12px;top:12px;transition:opacity .3s;z-index:6;color:var(--bone);background:var(--wine)}#again{right:auto;left:12px}body.capture :is(#exit,#again){display:block;opacity:0}body.capture.awake :is(#exit,#again),#exit:hover,#again:hover,#again:focus-visible{opacity:1!important}body.capture:not(.awake){cursor:none}
+@media(max-width:560px){body.capture .hero{grid-template-columns:minmax(0,1fr);gap:6px}body.capture .hero .sq{width:min(100%,33svh)}body.capture .cap b{font-size:24px}body.capture .cap span{font-size:16px}}
+</style>
+<!-- ================= BEGINNER -->
+<section id="v-beginner" class="v">
+<div class="stage"><div class="wrap">
+ <div class="hero">
+  <div class="side">
+   <h1 class="hide">Fire a laser pulse. Find the hidden vessel.</h1>
+   <p class="in hide">Photoacoustic imaging sends light into tissue and listens for the sound that comes back.</p>
+   <div class="cap" id="cap" aria-live="polite"><b id="capB">A blood vessel is hidden in this tissue</b><span id="capS">Send a pulse to see how light turns into an image.</span></div>
+   <div class="row hide"><button class="go" id="fire">Send a laser pulse</button><button id="play" disabled>Pause</button><button id="demo">Play the 30-second demo</button></div>
+  </div>
+  <figure class="sq"><figcaption>Tissue cross-section<small id="clock">Before the pulse</small></figcaption><canvas id="cTissue" role="img" aria-label="Round tissue cross-section, 16 mm wide, inside a ring of ultrasound detectors with a laser above"></canvas></figure>
+  <figure class="sq"><figcaption><span id="rcT">Reconstructed image</span><small id="rcS">From sound alone</small></figcaption><canvas id="cRecon" role="img" aria-label="Reconstructed image, empty until the signals are recorded"></canvas></figure>
+  <figure class="strip hide"><figcaption>Sound recorded by eight of the 288 detectors<small>Pressure over time</small></figcaption><canvas id="cTrace" role="img" aria-label="Eight detector signals plotted against time from 0 to 12.6 microseconds"></canvas></figure>
+  <div class="time hide"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub through the animation"><div class="steps" id="steps"></div></div>
+  <div class="view hide" id="viewCtl">
+   <div class="ctl"><label for="cov">Detector coverage<output id="covO"></output></label><input class="s" type="range" id="cov" min="30" max="360" step="5" value="360">
+    <div class="seg" id="covP"><button data-c="360">Full ring</button><button data-c="180">Half ring</button><button data-c="90">Quarter</button></div></div>
+   <div class="ctl"><label for="aim">Where the detectors sit<output id="aimO"></output></label><input class="s" type="range" id="aim" min="0" max="355" step="5" value="0"><label class="chk" style="font-weight:400;justify-content:start"><input type="checkbox" id="ghost" checked>Outline the missing parts</label></div>
+   <div><div class="big" id="visN">100%</div><p id="visT">of the vessel faces a detector.</p></div>
+  </div>
+ </div>
+ <details><summary>What is simulated and what is illustrated here</summary><ul>
+  <li><b>Simulated:</b> the sound wave, the detector signals and the image. The vessel is a chain of small spherical absorbers. Each sends out the exact spherical wave for a uniform medium at 1,500 m/s, and the image is computed from those signals by universal back-projection.</li>
+  <li><b>Illustrated:</b> the light. Light crosses this tissue in well under a nanosecond, so the falling glow is slowed enormously. Real 800 nm light is almost invisible; it is drawn in red.</li>
+  <li><b>Exaggerated:</b> the swelling. Real expansion is far too small to see.</li>
+  <li>Heating, pressure rise and the start of the wave all happen within the 10 ns pulse. They are shown one after another so you can follow them.</li>
+  <li>The wave's brightness is rescaled as it spreads, because its pressure falls with distance. Image brightness uses a compressed scale (power 0.55) and hides negative values.</li>
+  <li>No noise, no sound absorption and no change of sound speed at the skin. The advanced level looks at what happens when these ideals fail.</li></ul></details>
+</div></div>
+<div class="paper"><div class="wrap less" id="less-beginner"></div></div>
+</section>
+<style>
+.paper .wrap{padding-block:clamp(28px,4vw,52px)}
+.tabs{display:flex;gap:4px 6px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin-bottom:26px}
+.stage .tabs{border-color:var(--line)}
+.tabs button{border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 10px;color:var(--mute)}.stage .tabs button{color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--key)}.stage .tabs button[aria-selected=true]{color:var(--bone);border-color:var(--light)}
+.les{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px 56px;align-items:start}
+.les .tx{display:grid;gap:14px;justify-items:start}.les .tx p{font-size:17.5px}
+.eq{font:21px/1.5 "STIX Two Text","Times New Roman",serif;padding:10px 0;overflow-x:auto;max-width:100%}.eq small{font:14.5px/1.5 "Atkinson Hyperlegible Next",sans-serif;display:block;color:var(--mute)}.stage .eq small{color:var(--soft)}
+.bars{display:grid;gap:12px}.bars div{display:grid;gap:4px}.bars span{display:flex;justify-content:space-between;gap:10px}.bars i{display:block;height:16px;background:var(--key);border-radius:2px;min-width:2px}
+.apps{display:grid;gap:18px;margin:0}.apps dt{font:600 19px/1.2 "Familjen Grotesk",sans-serif}.apps dd{margin:3px 0 0;max-width:62ch}
+.note{font-size:15px;color:var(--mute)}.stage .note{color:var(--soft)}
+#mini{max-width:380px;aspect-ratio:1}
+@media(max-width:800px){.les{grid-template-columns:minmax(0,1fr)}.tabs button{padding:6px 7px;font-size:15px}}
+</style>
+<!-- ================= INTERMEDIATE -->
+<style>
+.lab2{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1fr);gap:18px 24px;align-items:start;padding-top:18px}
+.ctls{display:grid;gap:8px}.lab2 .ctls{grid-row:span 2}
+.flat canvas{height:210px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px;border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.read .big{font-size:30px}.read small{display:block;color:var(--soft);font-size:15px}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;border-radius:8px;overflow:hidden;color:#2a0510}.chain div{padding:14px 16px}.chain b{display:block;font:700 26px/1.1 "Familjen Grotesk",sans-serif;padding:3px 0;font-variant-numeric:tabular-nums}.chain div:nth-child(1){background:#ffc6a8}.chain div:nth-child(2){background:#ff9f74}.chain div:nth-child(3){background:#ffeadb}.chain div:nth-child(4){background:var(--sound)}.chain small{font-size:14.5px;line-height:1.35;display:block}
+@media(max-width:1000px){.lab2{grid-template-columns:repeat(2,minmax(0,1fr))}.lab2 .ctls{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;order:3}.lab2 .flat{order:4}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.lab2,.lab2 .ctls,.read,.chain{grid-template-columns:minmax(0,1fr)}.lab2 .ctls{gap:6px}.lab2 .rec{order:2}}
+</style>
+<section id="v-intermediate" class="v" hidden>
+<div class="stage"><div class="wrap">
+ <h1>Change the setup. Watch the image respond.</h1>
+ <p class="in" style="color:var(--soft);padding-top:8px">An artery, a vein and an upright vessel sit in 30 mm of tissue. Every control recomputes the light, the signal and the image.</p>
+ <div class="lab2">
+  <div class="ctls" id="iCtl"></div>
+  <figure class="wide"><figcaption>Tissue and light<small>Fluence, mJ/cm²</small></figcaption><canvas id="iTissue" role="img" aria-label="Tissue block with light intensity falling with depth, three vessels and detectors"></canvas></figure>
+  <figure class="wide rec"><figcaption>Reconstructed image<small>Estimated initial pressure, kPa</small></figcaption><canvas id="iRecon" role="img" aria-label="Reconstructed image of the tissue block"></canvas></figure>
+  <figure class="flat"><figcaption>Signal at the marked detector<small>Pressure, Pa</small></figcaption><canvas id="iWave" role="img" aria-label="Detector pressure over time"></canvas></figure>
+  <figure class="flat"><figcaption>Who absorbs the light<small>Absorption, cm⁻¹</small></figcaption><canvas id="iSpec" role="img" aria-label="Absorption spectra of arterial blood, venous blood and background tissue from 700 to 950 nanometers"></canvas></figure>
+ </div>
+ <div class="read"><div><div class="big" id="rSig"></div><b>Signal strength</b><small id="rSigD"></small></div><div><div class="big" id="rRes"></div><b>Resolution limit</b><small id="rResD"></small></div><div><div class="big" id="rArt"></div><b>Vessel edges detectors can see</b><small id="rArtD"></small></div></div>
+ <p class="note" id="iSay" aria-live="polite" style="padding-top:12px;max-width:none"></p>
+ <div class="chain" id="chain"></div>
+ <details><summary>What this simulation assumes</summary><ul>
+  <li>Light: a wide beam from above, falling exponentially with depth at the effective attenuation coefficient. This one-dimensional diffusion estimate is unreliable in the first 1 to 2 mm, and leaves out skin pigment and shading inside vessels. Incident fluence is 10 mJ/cm². The skin exposure limit for nanosecond pulses is 20 mJ/cm² at 700 nm and rises with wavelength to about 63 mJ/cm² at 950 nm.</li>
+  <li>Tissue: 1% blood by volume at 75% oxygenation, 65% water. Artery 98% oxygenated, vein 70%, upright vessel 85%. Grüneisen parameter 0.2 everywhere.</li>
+  <li>Sound: 1,500 m/s everywhere, with 0.5 dB/cm/MHz loss applied over the distance to the target's center. Only sources in the image plane are modeled.</li>
+  <li>Detectors: 192 ideal point elements with a smooth Gaussian passband and no ringing. A fixed noise density is added, so a wider band lets in more noise.</li>
+  <li>Image: universal back-projection, negative values hidden. Vessel diameters are 1.2 mm (artery, vein) and 0.6 mm (upright).</li></ul></details>
+</div></div>
+<div class="paper"><div class="wrap less" id="less-intermediate"></div></div>
+</section>
+<!-- ================= ADVANCED -->
+<style>
+.exp{display:grid;grid-template-columns:minmax(260px,.62fr) minmax(0,1fr) minmax(0,1fr);gap:18px 26px;align-items:start}.exp{grid-template-rows:auto 1fr}.exp .tx{display:grid;gap:14px;align-content:start;grid-row:1/span 2}.exp h2{font-size:30px}
+.xx{grid-column:2/-1}.xx canvas{height:200px}.say{font-size:18px;border-top:3px solid var(--sound);padding-top:12px;max-width:none}
+#advWave canvas{aspect-ratio:1;height:auto}
+.exp.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.exp.tri .tx{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px}.exp.tri .tx .say{grid-column:1/-1}
+.deep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px}.deep>div{display:grid;gap:12px;align-content:start}.deep ul{margin:0;padding-left:20px;display:grid;gap:8px}
+@media(max-width:1000px){.exp,.exp.tri{grid-template-columns:repeat(2,minmax(0,1fr))}.exp .tx,.xx,.exp.tri .tx{grid-column:1/-1}.exp.tri #advWave{grid-column:1/-1;max-width:420px}.exp:not(.tri) .tx{display:contents}.exp:not(.tri) .tx>*{grid-column:1/-1;order:3}.exp:not(.tri) .tx>:first-child{order:0}.exp figure{order:1}.xx{order:4!important}}
+@media(max-width:560px){.exp,.exp.tri,.exp.tri .tx,.deep{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;border-radius:10px;max-width:780px;width:calc(100% - 24px);max-height:88svh;padding:26px clamp(18px,4vw,40px);background:var(--panel);color:var(--ink);overflow:auto}dialog::backdrop{background:rgba(23,3,11,.75)}
+dialog h2{padding-bottom:12px}dialog h3{padding:20px 0 6px}dialog li{padding-block:4px}dialog ul{padding-left:20px;margin:0}dialog button{border-color:var(--rule)}
+footer .wrap{padding-block:22px 30px}
+</style>
+<section id="v-advanced" class="v" hidden>
+<div class="stage"><div class="wrap">
+ <h1 style="padding-bottom:12px">Why a clear image can still be wrong</h1>
+ <div class="tabs" id="aTabs" role="tablist" aria-label="Topic"></div>
+ <div id="aPanel" role="tabpanel" tabindex="-1">
+ <div class="exp" id="exp">
+  <div class="tx"><div><h2 id="aH"></h2><p id="aP" style="padding-top:10px;color:var(--soft)"></p></div><div class="ctls" id="aCtl"></div><p class="say" id="aSay" aria-live="polite"></p></div>
+  <figure class="sq" id="advWave" hidden><figcaption>Sound crossing the skull<small id="wT"></small></figcaption><canvas id="aWave" role="img" aria-label="Simulated wave spreading through the head and skull"></canvas><input type="range" class="s" id="wScrub" min="0" max="44" value="8" aria-label="Scrub the wave through time"></figure>
+  <figure id="fL"><figcaption><span id="aLt"></span><small id="aLs"></small></figcaption><canvas id="aL" role="img"></canvas></figure>
+  <figure id="fR"><figcaption><span id="aRt"></span><small id="aRs"></small></figcaption><canvas id="aR" role="img"></canvas></figure>
+  <figure class="xx" id="aX"><figcaption><span id="aXt"></span><small id="aXs"></small></figcaption><canvas id="aC" role="img"></canvas></figure>
+ </div>
+ <details><summary>What this simulation assumes</summary><ul id="aAss"></ul></details>
+ </div>
+</div></div>
+<div class="paper"><div class="wrap"><div class="deep" id="aDeep"></div></div></div>
+</section>
+<!-- ================= ABOUT -->
+<style>
+.me{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 56px;align-items:start;padding-block:clamp(14px,3vw,36px)}
+.me>div{display:grid;gap:14px}.me .role{font-size:19px;font-weight:600}.me .in{color:var(--soft)}
+.links{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}.links a{display:grid;gap:2px;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;overflow-wrap:anywhere}.links b{font:600 20px/1.2 "Familjen Grotesk",sans-serif}.links span{color:var(--soft)}.links a:hover b{text-decoration:underline;text-underline-offset:3px}
+#v-about .paper h2{font-size:27px}.pubs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}.pubs li{border-top:1px solid var(--rule);padding:14px 0 18px}.pubs a{font:600 18px/1.25 "Familjen Grotesk",sans-serif;display:block;padding-bottom:5px}.pubs span{font-size:15px;color:var(--mute);display:block}.pubs+div{border-top:1px solid var(--rule);margin-top:14px;padding-top:30px}@media(max-width:800px){.pubs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.me{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-about" class="v" hidden>
+<div class="stage"><div class="wrap"><div class="me">
+ <div><h1>Mohsen Ranjbaran</h1>
+  <p class="role">PhD Student &amp; Research Assistant</p>
+  <p class="in">Richard and Loan Hill Department of Biomedical Engineering<br>University of Illinois at Chicago (UIC)</p>
+  <p>I created the Photoacoustic Imaging Explorer so that anyone can see how light becomes an image, and so that students and researchers can explore the physics and reconstruction in depth.</p>
+  <p>My research is in photoacoustic tomography. I work on computational imaging and inverse problems: how to turn detector signals into images that are accurate, including through the skull. I am a member of the OPIRA Lab.</p>
+  <p class="in">I publish as Seyed Mohsen Ranjbaran.</p></div>
+ <ul class="links">
+  <li><a href="mailto:sranjb3@uic.edu?subject=Photoacoustic%20Imaging%20Explorer"><b>Email</b><span>sranjb3@uic.edu</span></a></li>
+  <li><a href="https://www.linkedin.com/in/mohsen-ranjbaran-74575b289/" target="_blank" rel="noopener"><b>LinkedIn</b><span>Connect or send a message</span></a></li>
+  <li><a href="https://scholar.google.com/citations?user=FDL0tgkAAAAJ&amp;hl=en" target="_blank" rel="noopener"><b>Google Scholar</b><span>Publications and citations</span></a></li></ul>
+</div></div></div>
+<div class="paper"><div class="wrap"><h2>Selected publications</h2>
+<ul class="pubs" id="pubs">
+ <li><a href="https://doi.org/10.1117/12.3080918">Acoustic distortion correction in transcranial photoacoustic imaging using full-waveform inversion</a><span>Ranjbaran, Zafar, Aghamiry, Saint-Martin, Islam, Avanaki. Proc. SPIE 13851, 1385111 (2026)</span></li>
+ <li><a href="https://doi.org/10.1109/TMI.2023.3324922">Quantitative photoacoustic tomography using iteratively refined wavefield reconstruction inversion: a simulation study</a><span>Ranjbaran, Aghamiry, Gholami, Operto, Avanaki. IEEE Transactions on Medical Imaging 43(2), 874–885 (2024)</span></li>
+ <li><a href="https://doi.org/10.1002/jbio.202400125">A practical solution to improve the field of view in circular scanning-based photoacoustic tomography</a><span>Ranjbaran, Zafar, Saint-Martin, Islam, Avanaki. Journal of Biophotonics (2024)</span></li>
+ <li><a href="https://doi.org/10.1109/JSEN.2025.3551258">Study of aberrations in transcranial photoacoustic imaging using μCT images of skull: a simulation study</a><span>Saint-Martin, Prakash, Ranjbaran, Manwar, Avanaki. IEEE Sensors Journal 25(9), 15679–15692 (2025)</span></li>
+ <li><a href="https://doi.org/10.1002/jbio.70225">Multispectral laser-scanning photoacoustic microscopy with SRS-generated wavelengths for skin chromophore characterization</a><span>Khansari, Ranjbaran, Zafar and colleagues. Journal of Biophotonics 19 (2026)</span></li>
+ <li><a href="https://doi.org/10.1117/1.NPh.11.1.015007">Spiral laser scanning photoacoustic microscopy for functional brain imaging in rats</a><span>Zafar, Stone McGuire, Ranjbaran, Matchynski, Manwar, Conti, Perrine, Avanaki. Neurophotonics 11(1), 015007 (2024)</span></li>
+ <li><a href="https://doi.org/10.1364/BOE.446087">Transfontanelle photoacoustic imaging: ultrasound transducer selection analysis</a><span>Manwar, Islam, Ranjbaran, Avanaki. Biomedical Optics Express 13(2), 676–693 (2022)</span></li>
+ <li><a href="https://doi.org/10.3390/app9214505">Development of a stationary 3D photoacoustic imaging system using sparse single-element transducers: phantom study</a><span>Kratkiewicz, Manwar, Zafar, Ranjbaran, Mozaffarzadeh, de Jong, Ji, Avanaki. Applied Sciences 9(21), 4505 (2019)</span></li>
+</ul>
+<div class="deep" id="aboutDeep">
+ <div><h2>Get in touch</h2><p>Questions, corrections and ideas are welcome. Send me an email at <a href="mailto:sranjb3@uic.edu?subject=Photoacoustic%20Imaging%20Explorer">sranjb3@uic.edu</a>.</p>
+  <ul><li>If a number, label or equation looks wrong, tell me which level and topic you were in.</li><li>If you use the app in a class or talk, I would like to hear how it went.</li><li>I am also glad to hear from people working on photoacoustic reconstruction or transcranial imaging.</li></ul></div>
+ <div><h2>Cite this app</h2><p>Ranjbaran, M. (2026). <i>Photoacoustic Imaging Explorer</i> [Interactive web app].</p><p class="note">Add the page link and the date you visited. For the physics and data behind it, cite the original papers listed under “Model and sources”.</p></div>
+</div></div></div>
+</section>
+</main>
+<footer class="stage"><div class="wrap"><p class="note" style="max-width:none">A teaching tool built on simplified simulations. It is not for diagnosis, device design or laser safety decisions.</p><p class="note" style="padding-top:6px">Created by <a href="#about" id="credit">Mohsen Ranjbaran</a>, University of Illinois at Chicago.</p></div></footer>
+<button id="again">Start over</button><button id="exit">Close demo</button>
+<dialog id="dlg" aria-labelledby="dlgH"><h2 id="dlgH">Model and sources</h2>
+<p>All images are computed in your browser from simulated signals. No patient data is used. Each lab lists its own assumptions underneath it.</p>
+<h3>Four quantities that are easy to confuse</h3><ul>
+<li><b>Optical absorption coefficient, μ<sub>a</sub></b> (cm⁻¹). A property of the material: how strongly blood absorbs at one wavelength.</li>
+<li><b>Local optical fluence, F</b> (mJ/cm²). How much light arrives at that spot. It depends on everything the light passed on the way.</li>
+<li><b>Initial acoustic pressure, p<sub>0</sub></b> (kPa). The pressure rise at the moment of the pulse: p<sub>0</sub> = Γ μ<sub>a</sub> F.</li>
+<li><b>Detected signal, p(r<sub>d</sub>, t)</b> (Pa). The wave that reaches a detector later, weaker, and filtered by the detector.</li></ul>
+<h3>Keyboard</h3><ul><li>Tab moves between controls. Arrow keys move sliders and switch topics.</li><li>Space plays or pauses the beginner animation when no control is focused.</li><li>Escape closes the demo view and this window.</li></ul>
+<h3>Data and methods</h3><ul>
+<li>Hemoglobin absorption: <a href="https://omlc.org/spectra/hemoglobin/summary.html">Prahl, Oregon Medical Laser Center</a>, at 150 g/L.</li>
+<li>Water absorption: <a href="https://omlc.org/spectra/water/data/hale73.txt">Hale and Querry 1973</a>.</li>
+<li>Tissue scattering, μ<sub>s</sub>′ = 18.9 (λ/500 nm)<sup>−1.286</sup> cm⁻¹: <a href="https://omlc.org/news/dec14/Jacques_PMB2013/index.html">Jacques 2013, "other soft tissues"</a>.</li>
+<li>Generation and confinement: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4102891">Wang and Gao 2014</a>; <a href="https://coilab.caltech.edu/documents/26057/ZhouY_2016_JBO_v21_061007.pdf">Zhou, Yao and Wang 2016, tutorial</a>.</li>
+<li>Back-projection formula: Xu and Wang, <i>Physical Review E</i> 71, 016706 (2005).</li>
+<li>Limited view: <a href="https://resolver.caltech.edu/CaltechAUTHORS:20161207-160158037">Xu, Wang, Ambartsoumian and Kuchment 2004</a>.</li>
+<li>Skull correction: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3381039">Huang and colleagues 2012</a>. Skull speed 2,800 m/s and density 1,800 kg/m³: <a href="https://coilab.caltech.edu/documents/25953/Na-2020-Photoacoustics.pdf">Na and colleagues 2020</a>.</li>
+<li>Skin exposure limits: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8430748/table/ijms-22-09149-t002">summary table, 1 to 100 ns pulses</a>.</li>
+<li>Breast imaging approval: <a href="https://www.fda.gov/medical-devices/recently-approved-devices/imagior-breast-imaging-system-p200003">FDA, P200003</a>. Crohn's disease: <a href="https://doi.org/10.1056/NEJMc1612455">Knieling and colleagues 2017</a>. Brain function: <a href="https://www.nature.com/articles/s41551-021-00735-8">Na and colleagues 2021</a> and <a href="https://arxiv.org/abs/2206.00248">Zhang and colleagues 2022, preprint</a>. Skin and other clinical uses: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6911900">2019 clinical review</a>.</li></ul>
+<h3>Related research by the creator</h3><p>Further reading on topics in the lessons. The simulations here are simplified and do not reproduce these methods.</p><ul>
+<li>Estimating absorption: <a href="https://doi.org/10.1109/TMI.2023.3324922">Ranjbaran and colleagues 2024, IEEE Transactions on Medical Imaging</a>.</li>
+<li>Field of view in circular scanning: <a href="https://doi.org/10.1002/jbio.202400125">Ranjbaran and colleagues 2024, Journal of Biophotonics</a>.</li>
+<li>Skull aberrations: <a href="https://doi.org/10.1109/JSEN.2025.3551258">Saint-Martin and colleagues 2025, IEEE Sensors Journal</a>; <a href="https://doi.org/10.1117/12.3080918">Ranjbaran and colleagues 2026, Proc. SPIE 13851</a>.</li>
+<li>Choosing detectors: <a href="https://doi.org/10.1364/BOE.446087">Manwar and colleagues 2022, Biomedical Optics Express</a>.</li>
+<li>Sparse detectors: <a href="https://doi.org/10.3390/app9214505">Kratkiewicz and colleagues 2019, Applied Sciences</a>.</li></ul>
+<div class="row" style="padding-top:20px"><button id="dlgX">Close</button></div></dialog>
+<script>
+/* Physics engine. Units: mm, microseconds, MHz, mm/us (=km/s). Pressures in kPa unless stated. */
+const PA = (() => {
+  // Molar extinction of haemoglobin, cm^-1/M (Prahl, OMLC compilation): [nm, HbO2, Hb]
+  const HB = [[700,290,1794.28],[720,348,1325.88],[740,446,1115.88],[750,518,1405.24],[760,586,1548.52],[780,710,1075.44],[800,816,761.72],[820,916,693.76],[840,1022,692.36],[850,1058,691.32],[860,1092,694.32],[880,1154,726.44],[900,1198,761.84],[920,1224,777.36],[940,1214,693.44],[950,1204,602.24]];
+  // Water absorption, cm^-1 (Hale & Querry 1973)
+  const WATER = [[700,.006],[725,.0159],[750,.026],[775,.024],[800,.02],[825,.028],[850,.043],[875,.056],[900,.068],[925,.144],[950,.39]];
+  const lerpTab = (T, x, k) => {
+    let i = 0; while (i < T.length - 2 && T[i + 1][0] < x) i++;
+    const a = T[i], b = T[i + 1], f = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0])));
+    return a[k] + f * (b[k] - a[k]);
+  };
+  const GRUN = 0.2;                        // Grueneisen parameter, dimensionless
+  const HB_CONV = 2.303 * 150 / 64500;     // 150 g/L whole blood
+  const muaBlood = (nm, s) => HB_CONV * (s * lerpTab(HB, nm, 1) + (1 - s) * lerpTab(HB, nm, 2)); // cm^-1
+  const muaWater = nm => lerpTab(WATER, nm, 1);
+  const muspSoft = nm => 18.9 * Math.pow(nm / 500, -1.286);                                    // cm^-1
+  const tissue = (nm, bloodFrac = .01, s = .75, water = .65) => {
+    const mua = bloodFrac * muaBlood(nm, s) + water * muaWater(nm), musp = muspSoft(nm);
+    return { mua, musp, mueff: Math.sqrt(3 * mua * (mua + musp)) };
+  };
+  const fluence = (F0, mueff, depthMm) => F0 * Math.exp(-mueff * Math.max(0, depthMm) / 10);   // mJ/cm^2
+  const p0kPa = (mua, F) => GRUN * mua * F;                                                    // mJ/cm^3 = kPa
+
+  // ---- FFT (in place, radix 2)
+  const tw = {};
+  function twiddle(n) {
+    if (tw[n]) return tw[n];
+    const c = new Float64Array(n / 2), s = new Float64Array(n / 2), r = new Uint32Array(n), b = Math.log2(n);
+    for (let i = 0; i < n / 2; i++) { c[i] = Math.cos(2 * Math.PI * i / n); s[i] = Math.sin(2 * Math.PI * i / n); }
+    for (let i = 0; i < n; i++) { let x = i, y = 0; for (let j = 0; j < b; j++) { y = y << 1 | x & 1; x >>= 1; } r[i] = y; }
+    return tw[n] = { c, s, r };
+  }
+  function fft(re, im, inv) {
+    const n = re.length, { c, s, r } = twiddle(n);
+    for (let i = 0; i < n; i++) { const j = r[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let L = 2; L <= n; L <<= 1) {
+      const h = L >> 1, st = n / L;
+      for (let i = 0; i < n; i += L) for (let k = 0, w = 0; k < h; k++, w += st) {
+        const wr = c[w], wi = inv ? s[w] : -s[w], a = i + k, b = a + h;
+        const xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+      }
+    }
+    if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  function fft2(re, im, n, inv) {
+    const a = new Float64Array(n), b = new Float64Array(n);
+    for (let y = 0; y < n; y++) fft(re.subarray(y * n, y * n + n), im.subarray(y * n, y * n + n), inv);
+    for (let x = 0; x < n; x++) {
+      for (let y = 0; y < n; y++) { a[y] = re[y * n + x]; b[y] = im[y * n + x]; }
+      fft(a, b, inv);
+      for (let y = 0; y < n; y++) { re[y * n + x] = a[y]; im[y * n + x] = b[y]; }
+    }
+  }
+
+  // ---- seeded gaussian noise
+  function rng(seed) { let a = seed >>> 0; const u = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    return () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(2 * Math.PI * u()); }
+
+  /* Forward model. Each absorber is a small sphere in the imaging plane:
+       p(r,t) = p0 (r - ct)/(2r) for |r - ct| < a   (uniform sphere, the N-shaped wave)
+     or the same expression times exp(-(r-ct)^2/2 sig^2) for a gaussian sphere.
+     src: {x,y,A,a} uniform radius a  |  {x,y,A,sig} gaussian. dets: {x,y}. Returns Float32Array[det][time]. */
+  function simulate({ src, dets, c = 1.5, dt = .03, N = 1024, band = null, attDb = 0, ref = null, noise = 0, seed = 7, edge = .05 }) {
+    const groups = new Map();
+    for (const q of src) { const k = q.sig ? 'g' + q.sig : 'u' + q.a; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); }
+    const fs = 1 / dt, H = [];
+    for (const [k, list] of groups) {                       // kernel spectra
+      const re = new Float64Array(N), im = new Float64Array(N), gauss = k[0] === 'g', w = +k.slice(1);
+      const ov = 8;
+      for (let i = -N / 2; i < N / 2; i++) { let v = 0;
+        for (let o = 0; o < ov; o++) { const u = c * dt * (i + (o + .5) / ov - .5); v += gauss ? -u * Math.exp(-u * u / (2 * w * w)) : Math.abs(u) < w ? -u : 0; }
+        re[(i + N) % N] = v / ov; }
+      fft(re, im, false);
+      if (!gauss) for (let i = 0; i < N; i++) { const f = (i <= N / 2 ? i : i - N) * fs / N, kk = 2 * Math.PI * f / c, g = Math.exp(-kk * kk * edge * edge / 2); re[i] *= g; im[i] *= g; }
+      H.push({ list, re, im });
+    }
+    const B = bandGain(band, N, fs), rnd = rng(seed), out = [];
+    for (const d of dets) {
+      const R = new Float64Array(N), I = new Float64Array(N);
+      for (const h of H) {
+        const a = new Float64Array(N), b = new Float64Array(N);
+        for (const q of h.list) { const r = Math.hypot(q.x - d.x, q.y - d.y), s = r / (c * dt), i = Math.floor(s), f = s - i; if (i < 0 || i >= N - 1) continue; const v = q.A / (2 * r); a[i] += v * (1 - f); a[i + 1] += v * f; }
+        fft(a, b, false);
+        for (let i = 0; i < N; i++) { R[i] += a[i] * h.re[i] - b[i] * h.im[i]; I[i] += a[i] * h.im[i] + b[i] * h.re[i]; }
+      }
+      const path = ref ? Math.hypot(ref.x - d.x, ref.y - d.y) / 10 : 0;    // cm
+      if (attDb) for (let i = 0; i < N; i++) { const f = Math.abs(i <= N / 2 ? i : i - N) * fs / N, g = Math.pow(10, -attDb * f * path / 20); R[i] *= g; I[i] *= g; }
+      if (noise) { const a = new Float64Array(N), b = new Float64Array(N); for (let i = 0; i < N; i++) a[i] = noise * rnd(); fft(a, b, false); for (let i = 0; i < N; i++) { R[i] += a[i]; I[i] += b[i]; } }
+      if (B) for (let i = 0; i < N; i++) { R[i] *= B[i]; I[i] *= B[i]; }
+      fft(R, I, true); out.push(Float32Array.from(R));
+    }
+    return out;
+  }
+  // zero-phase gaussian passband; fbw is the -6 dB fractional bandwidth
+  function bandGain(band, N, fs) {
+    if (!band) return null; const B = new Float64Array(N), s = band.fc * band.fbw / 2 / Math.sqrt(2 * Math.LN2);
+    for (let i = 0; i < N; i++) { const f = Math.abs(i <= N / 2 ? i : i - N) * fs / N; B[i] = Math.exp(-((f - band.fc) ** 2) / (2 * s * s)); }
+    return B;
+  }
+  // universal back-projection term b = 2p - 2t dp/dt
+  const ubpTerm = (p, dt) => { const n = p.length, b = new Float32Array(n); for (let i = 1; i < n - 1; i++) b[i] = 2 * p[i] - i * (p[i + 1] - p[i - 1]); return b; };
+
+  /* Back-projection. det: {x,y,nx,ny,ds}; weight = in-plane angle the element subtends at the pixel / 2pi,
+     so weights sum to 1 for a closed ring. grid: {x0,y0,dx,nx,ny}. Adds into img. */
+  function backproject(img, data, dets, grid, { c = 1.5, dt = .03, from = 0, to = dets.length } = {}) {
+    const { x0, y0, dx, nx, ny } = grid, k = 1 / (c * dt);
+    for (let j = from; j < to; j++) {
+      const d = dets[j], s = data[j], n = s.length - 1, w0 = d.ds / (2 * Math.PI);
+      for (let y = 0, i = 0; y < ny; y++) { const ry = y0 + y * dx - d.y, ry2 = ry * ry, cy = ry * d.ny;
+        for (let x = 0; x < nx; x++, i++) { const rx = x0 + x * dx - d.x, r2 = rx * rx + ry2, cs = rx * d.nx + cy; if (cs <= 0) continue;
+          const u = Math.sqrt(r2) * k, m = u | 0; if (m >= n) continue; const f = u - m; img[i] += w0 * cs / r2 * (s[m] + f * (s[m + 1] - s[m])); } }
+    }
+    return img;
+  }
+  const ring = (n, R, cx = 0, cy = 0, from = 0, span = 2 * Math.PI) => Array.from({ length: n }, (_, i) => { const a = from + (i + .5) * span / n; return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), nx: -Math.cos(a), ny: -Math.sin(a), ds: R * span / n, a }; });
+  const line = (n, w, y = 0) => Array.from({ length: n }, (_, i) => ({ x: -w / 2 + (i + .5) * w / n, y, nx: 0, ny: 1, ds: w / n, a: -Math.PI / 2 }));
+
+  // ---- vessels: Catmull-Rom centre lines sampled at spacing h -> points with tangents
+  function curve(P, h = .1) {
+    const out = [], g = i => P[Math.max(0, Math.min(P.length - 1, i))], cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    let last = null, acc = 0; const raw = [];
+    for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 200; k++) { const t = k / 200; raw.push([cr(g(i - 1)[0], g(i)[0], g(i + 1)[0], g(i + 2)[0], t), cr(g(i - 1)[1], g(i)[1], g(i + 1)[1], g(i + 2)[1], t)]); }
+    raw.push(P[P.length - 1]);
+    for (let i = 0; i < raw.length; i++) { const q = raw[i]; if (last) acc += Math.hypot(q[0] - last[0], q[1] - last[1]); if (!last || acc >= h) { out.push({ x: q[0], y: q[1] }); acc = 0; } last = q; }
+    out.forEach((q, i) => { const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; q.tx = (b.x - a.x) / l; q.ty = (b.y - a.y) / l; });
+    return out;
+  }
+  // a boundary element is visible if a line along its normal, in either direction, meets the detector arc
+  function visible(q, R, aim, cov) {
+    if (cov >= 2 * Math.PI - 1e-6) return true;
+    for (const s of [1, -1]) { const nx = -q.ty * s, ny = q.tx * s, b = q.x * nx + q.y * ny, t = -b + Math.sqrt(b * b - (q.x * q.x + q.y * q.y - R * R)); const a = Math.atan2(q.y + t * ny, q.x + t * nx); let d = Math.abs(a - aim) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; if (d <= cov / 2) return true; }
+    return false;
+  }
+  // ---- exact in-plane pressure field of gaussian spheres at time t: sources (*) G_t
+  function fieldSolver(src, sig, n = 256, L = 40) {
+    const dx = L / n, sr = new Float64Array(n * n), si = new Float64Array(n * n);
+    for (const q of src) { const fx = q.x / dx + n / 2, fy = q.y / dx + n / 2, ix = Math.floor(fx), iy = Math.floor(fy), ax = fx - ix, ay = fy - iy; for (const [u, v, w] of [[0, 0, (1 - ax) * (1 - ay)], [1, 0, ax * (1 - ay)], [0, 1, (1 - ax) * ay], [1, 1, ax * ay]]) sr[(iy + v) * n + ix + u] += q.A * w; }
+    fft2(sr, si, n, false);
+    const G = (r, s) => { const e = u => Math.exp(-u * u / (2 * sig * sig)); return r < 1e-6 ? (1 - s * s / (sig * sig)) * e(s) : ((r - s) * e(r - s) + (r + s) * e(r + s)) / (2 * r); };
+    const gr = new Float64Array(n * n), gi = new Float64Array(n * n);
+    return { n, dx, L, at(ct) {
+      gr.fill(0); gi.fill(0); const lo = ct - 5 * sig, hi = ct + 5 * sig;
+      for (let y = -n / 2; y < n / 2; y++) for (let x = -n / 2; x < n / 2; x++) { const r = Math.hypot(x, y) * dx; if (r < lo || r > hi || r > L / 2) continue; gr[((y + n) % n) * n + (x + n) % n] = G(r, ct); }
+      fft2(gr, gi, n, false);
+      for (let i = 0; i < n * n; i++) { const a = gr[i], b = gi[i]; gr[i] = a * sr[i] - b * si[i]; gi[i] = a * si[i] + b * sr[i]; }
+      fft2(gr, gi, n, true); return gr; } };
+  }
+  return { HB, WATER, GRUN, muaBlood, muaWater, muspSoft, tissue, fluence, p0kPa, fft, simulate, bandGain, ubpTerm, backproject, ring, line, curve, visible, fieldSolver, rng };
+})();
+
+/* Transcranial example: 2-D full-wave fluid model (pressure-velocity, staggered grid, 4th order in space).
+   Self-contained so it can run in a worker. */
+function skullLab() {
+  const RD = 48, HALF = 58, CW = 1.5, RHOW = 1, RHOS = 1.8, ND = 240, TMAX = 68, DTD = .1;
+  const A = 41, B = 35;
+  // skull: outer ellipse, thickness thicker toward the back (right), thinner at the temples
+  const thick = (th, t0) => t0 * (1 + .35 * Math.cos(th) - .15 * Math.cos(2 * th));
+  function inSkull(x, y, t0, rot) {
+    const cr = Math.cos(rot), sr = Math.sin(rot), X = x * cr + y * sr, Y = -x * sr + y * cr, th = Math.atan2(Y, X), r = Math.hypot(X, Y);
+    const ro = 1 / Math.sqrt((Math.cos(th) / A) ** 2 + (Math.sin(th) / B) ** 2); return r <= ro && r >= ro - thick(th, t0);
+  }
+  const targets = [];
+  { const seg = (x0, y0, x1, y1, a) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .8); for (let i = 0; i <= n; i++) targets.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, a]); };
+    seg(-19, -8, -8, -13, 1); seg(-8, -13, 6, -13, 1); seg(6, -13, 17, -7, 1); seg(0, -13, 0, 1, 1); seg(0, 1, -11, 11, 1); seg(0, 1, 12, 10, 1);
+    targets.push([-20, 6, 3], [20, 4, 3]); }
+  const SIG = 1;
+  function truth(dx, n) { const p = new Float32Array(n * n); for (const [x, y, a] of targets) { const cx = (x + HALF) / dx, cy = (y + HALF) / dx, R = Math.ceil(4 * SIG / dx); for (let j = Math.floor(cy) - R; j <= cy + R; j++) for (let i = Math.floor(cx) - R; i <= cx + R; i++) p[j * n + i] += a * .35 * Math.exp(-(((i - cx) ** 2 + (j - cy) ** 2) * dx * dx) / (2 * SIG * SIG)); } return p; }
+  function medium(dx, n, t0, cs, rot, on) {
+    const c2r = new Float32Array(n * n), ib = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let f = 0; if (on && t0 > .05) for (const a of [-.25, .25]) for (const b of [-.25, .25]) f += inSkull((i + a) * dx - HALF, (j + b) * dx - HALF, t0, rot) / 4; const c = CW + f * (cs - CW), r = RHOW + f * (RHOS - RHOW); c2r[j * n + i] = c * c * r; ib[j * n + i] = 1 / r; }
+    return { c2r, ib };
+  }
+  function stepper(dx, n, med, cmax) {
+    const dt = .45 * dx / cmax, p = new Float32Array(n * n), u = new Float32Array(n * n), v = new Float32Array(n * n), k = dt / dx, C1 = 9 / 8, C2 = -1 / 24, W = Math.round(5 / dx);
+    const sp = new Float32Array(n); for (let i = 0; i < n; i++) { const d = Math.max(0, W - Math.min(i, n - 1 - i)) / W; sp[i] = Math.exp(-.22 * d * d * dx / .5); }
+    const { c2r, ib } = med;
+    return { dt, p, step() {
+      for (let j = 2; j < n - 2; j++) for (let q = j * n + 2, e = j * n + n - 2, sj = sp[j]; q < e; q++) { const i = q - j * n, s = sj * sp[i];
+        u[q] = s * (u[q] - k * .5 * (ib[q] + ib[q + 1]) * (C1 * (p[q + 1] - p[q]) + C2 * (p[q + 2] - p[q - 1])));
+        v[q] = s * (v[q] - k * .5 * (ib[q] + ib[q + n]) * (C1 * (p[q + n] - p[q]) + C2 * (p[q + 2 * n] - p[q - n]))); }
+      for (let j = 2; j < n - 2; j++) for (let q = j * n + 2, e = j * n + n - 2, sj = sp[j]; q < e; q++) { const i = q - j * n, s = sj * sp[i];
+        p[q] = s * (p[q] - k * c2r[q] * (C1 * (u[q] - u[q - 1] + v[q] - v[q - n]) + C2 * (u[q + 1] - u[q - 2] + v[q + n] - v[q - 2 * n]))); } } };
+  }
+  function forward(t0, onFrame) {
+    const dx = .4, n = Math.round(2 * HALF / dx) + 1, S = stepper(dx, n, medium(dx, n, t0, 2.8, 0, true), 2.8), nt = Math.floor(TMAX / DTD), rec = new Float32Array(ND * nt);
+    S.p.set(truth(dx, n));
+    const ix = [], w = []; for (let d = 0; d < ND; d++) { const a = 2 * Math.PI * d / ND, x = (RD * Math.cos(a) + HALF) / dx, y = (RD * Math.sin(a) + HALF) / dx, i = Math.floor(x), j = Math.floor(y); ix.push(j * n + i); w.push([x - i, y - j]); }
+    const steps = Math.ceil(TMAX / S.dt), prev = new Float32Array(ND); let ks = 0, fr = 0;
+    const read = d => { const q = ix[d], [a, b] = w[d], p = S.p; return (1 - a) * (1 - b) * p[q] + a * (1 - b) * p[q + 1] + (1 - a) * b * p[q + n] + a * b * p[q + n + 1]; };
+    for (let d = 0; d < ND; d++) prev[d] = read(d);
+    // leapfrog start: pressure at t=0, velocity at t=-dt/2 = 0 -> first step advances p by one dt (v(+dt/2) from half kick is within O(dt^2))
+    for (let s = 1; s <= steps; s++) { S.step(); const t = s * S.dt, t1 = (s - 1) * S.dt;
+      const now = new Float32Array(ND); for (let d = 0; d < ND; d++) now[d] = read(d);
+      while (ks < nt && ks * DTD <= t) { const f = (ks * DTD - t1) / S.dt; for (let d = 0; d < ND; d++) rec[d * nt + ks] = prev[d] + f * (now[d] - prev[d]); ks++; }
+      prev.set(now);
+      if (onFrame && t >= fr * 1.5) { onFrame(down(S.p, n, 2), Math.ceil(n / 2), t); fr++; } }
+    return { rec, nt };
+  }
+  const down = (p, n, k) => { const m = Math.ceil(n / k), o = new Float32Array(m * m); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) o[j * m + i] = p[j * k * n + i * k]; return o; };
+  function reverse(data, t0, cs, rot, on) {
+    const dx = .5, n = Math.round(2 * HALF / dx) + 1, S = stepper(dx, n, medium(dx, n, t0, cs, rot, on), on ? Math.max(cs, CW) : CW), { rec, nt } = data;
+    const M = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * dx - HALF, y = j * dx - HALF, r = Math.hypot(x, y); if (r >= RD && r < RD + 1.5 * dx) { const a = (Math.atan2(y, x) / (2 * Math.PI) + 1) % 1 * ND, d = Math.floor(a); M.push([j * n + i, d % ND, (d + 1) % ND, a - d]); } }
+    const steps = Math.floor((nt - 2) * DTD / S.dt);
+    for (let s = steps; s >= 0; s--) { const t = s * S.dt / DTD, k = Math.floor(t), f = t - k; for (const [q, d, e, g] of M) { const A0 = rec[d * nt + k] * (1 - f) + rec[d * nt + k + 1] * f, B0 = rec[e * nt + k] * (1 - f) + rec[e * nt + k + 1] * f; S.p[q] = A0 * (1 - g) + B0 * g; } if (s) S.step(); }
+    return crop(S.p, n, dx);
+  }
+  // central 60 mm square at .5 mm -> 121x121 (dx .5) for display and scoring
+  const crop = (p, n, dx) => { const m = 121, o = new Float32Array(m * m); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = (HALF - 30 + i * .5) / dx, y = (HALF - 30 + j * .5) / dx, a = Math.floor(x + 1e-6), b = Math.floor(y + 1e-6); o[j * m + i] = p[b * n + a]; } return o; };
+  const truthCrop = () => { const dx = .5, n = Math.round(2 * HALF / dx) + 1; return crop(truth(dx, n), n, dx); };
+  const corr = (a, b) => { let sa = 0, sb = 0, n = a.length; for (let i = 0; i < n; i++) { sa += a[i]; sb += b[i]; } sa /= n; sb /= n; let x = 0, y = 0, z = 0; for (let i = 0; i < n; i++) { const p = a[i] - sa, q = b[i] - sb; x += p * q; y += p * p; z += q * q; } return x / Math.sqrt(y * z); };
+  return { forward, reverse, truthCrop, corr, inSkull, thick, RD, HALF, A, B, ND, DTD, TMAX };
+}
+</script><script>
+{
+const $ = id => document.getElementById(id), TAU = 2 * Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const FONT = '"Atkinson Hyperlegible Next",system-ui,sans-serif', BONE = '#fff0e6', SOFT = '#eebfb2', SOUND = '#8fe6ef', LIGHT = '#ff8a5c', WELL = '#17030b', LINE = '#7a3347';
+const sgn = (v, d = 1) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
+
+// ---------- color maps
+const lut = stops => { const L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const t = i / 255; let k = 0; while (k < stops.length - 2 && stops[k + 1][0] < t) k++; const [a, A] = stops[k], [b, B] = stops[k + 1], f = clamp((t - a) / (b - a)); for (let c = 0; c < 3; c++) L[i * 3 + c] = mix(parseInt(A.substr(1 + 2 * c, 2), 16), parseInt(B.substr(1 + 2 * c, 2), 16), f); } return L; };
+const IMG = lut([[0, WELL], [.3, '#701326'], [.62, '#e2532f'], [.85, '#ffbd7d'], [1, '#fff8ea']]);
+const FLU = lut([[0, '#2b0712'], [.4, '#8f1c22'], [.75, '#f06a3c'], [1, '#ffd3a6']]);
+const SGN = lut([[0, '#8d86ff'], [.25, '#443a9a'], [.5, WELL], [.75, '#1f7f8c'], [1, '#d4fbff']]);
+const css = (L, t) => { const i = (clamp(t) * 255 | 0) * 3; return `rgb(${L[i]},${L[i + 1]},${L[i + 2]})`; };
+function raster(img, nx, ny, L, f) { const c = raster.pool[nx + 'x' + ny] ||= Object.assign(document.createElement('canvas'), { width: nx, height: ny }), g = c.getContext('2d'), d = g.createImageData(nx, ny); for (let i = 0; i < nx * ny; i++) { const j = (clamp(f(img[i])) * 255 | 0) * 3; d.data[i * 4] = L[j]; d.data[i * 4 + 1] = L[j + 1]; d.data[i * 4 + 2] = L[j + 2]; d.data[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; }
+raster.pool = {};
+
+// ---------- canvases
+const draws = new Map();
+function paint(id) { const c = $(id); if (!c) return; const w = c.clientWidth, h = c.clientHeight; if (!w || !h || !draws.has(id)) return; const r = Math.min(2, devicePixelRatio || 1), W = Math.round(w * r), H = Math.round(h * r); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.lineCap = g.lineJoin = 'round'; draws.get(id)(g, w, h); }
+const ro = new ResizeObserver(es => es.forEach(e => paint(e.target.id)));
+const reg = (id, f) => { draws.set(id, f); ro.observe($(id)); };
+const text = (g, s, x, y, { c = BONE, a = 'left', z = 14, w = 400, halo = true, b = 'alphabetic' } = {}) => { g.font = `${w} ${z}px ${FONT}`; g.textAlign = a; g.textBaseline = b; if (halo) { g.strokeStyle = 'rgba(23,3,11,.75)'; g.lineWidth = 4; g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y); };
+function scaleBar(g, w, h, pxmm, mm) { const L = mm * pxmm; g.strokeStyle = BONE; g.lineWidth = 2; g.beginPath(); g.moveTo(12, h - 12); g.lineTo(12 + L, h - 12); g.stroke(); text(g, mm + ' mm', 12, h - 19, { z: 13 }); }
+function colorBar(g, w, h, L, lo, hi, pow = 1) { const bw = Math.min(110, w * .3), x = w - bw - 12, y = h - 14; for (let i = 0; i < bw; i++) { g.fillStyle = css(L, Math.pow(i / bw, pow)); g.fillRect(x + i, y - 8, 1.5, 9); } g.strokeStyle = SOFT; g.lineWidth = 1; g.strokeRect(x - .5, y - 8.5, bw + 1, 10); text(g, lo, x, y - 13, { z: 13 }); text(g, hi, x + bw, y - 13, { z: 13, a: 'right' }); }
+function axes(g, w, h, { x0, x1, y0, y1, xt, yt, xl, m = [44, 12, 34, 14], fy = v => v, log }) {
+  const X = v => m[0] + (v - x0) / (x1 - x0) * (w - m[0] - m[1]), Y = v => log ? h - m[2] - Math.log(v / y0) / Math.log(y1 / y0) * (h - m[2] - m[3]) : h - m[2] - (v - y0) / (y1 - y0) * (h - m[2] - m[3]);
+  g.lineWidth = 1; for (const v of yt) { g.strokeStyle = 'rgba(122,51,71,.6)'; g.beginPath(); g.moveTo(m[0], Y(v)); g.lineTo(w - m[1], Y(v)); g.stroke(); text(g, fy(v), m[0] - 6, Y(v), { z: 13, a: 'right', c: SOFT, halo: false, b: 'middle' }); }
+  for (const v of xt) text(g, v, X(v), h - m[2] + 15, { z: 13, a: 'center', c: SOFT, halo: false }); text(g, xl, w - m[1], h - 3, { z: 13, a: 'right', c: SOFT, halo: false }); return { X, Y };
+}
+const nice = v => { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; };
+
+// ---------- generic controls
+function controls(host, spec, S, on) {
+  host.innerHTML = spec.map(c => c.type === 'seg' ? `<div class="ctl" role="group" aria-label="${c.label}"><span class="lab">${c.label}</span><div class="seg">${c.opts.map(([v, t]) => `<button id="${c.id}-${v}" data-k="${c.k}" data-v="${v}">${t}</button>`).join('')}</div></div>`
+    : c.type === 'chk' ? `<label class="chk"><input type="checkbox" id="${c.id}">${c.label}</label>` : c.type === 'btn' ? `<div><button id="${c.id}">${c.label}</button></div>`
+    : `<div class="ctl"><label for="${c.id}">${c.label}<output id="${c.id}O"></output></label><input type="range" class="${c.sound ? 's' : ''}" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"></div>`).join('');
+  const sync = () => { for (const c of spec) if (c.type === 'seg') c.opts.forEach(([v]) => $(c.id + '-' + v).setAttribute('aria-pressed', S[c.k] === v)); else if (c.type === 'chk') $(c.id).checked = S[c.k]; else if (c.type !== 'btn') { const e = $(c.id); if (c.max2) e.max = c.max2(); e.value = S[c.k]; const t = c.fmt(S[c.k]); $(c.id + 'O').textContent = t; e.setAttribute('aria-valuetext', t); } };
+  for (const c of spec) if (c.type === 'seg') c.opts.forEach(([v]) => $(c.id + '-' + v).onclick = () => { S[c.k] = v; sync(); on(c); }); else if (c.type === 'chk') $(c.id).onchange = e => { S[c.k] = e.target.checked; on(c); }; else if (c.type === 'btn') $(c.id).onclick = () => { c.act(); sync(); on(c); }; else { $(c.id).oninput = e => { S[c.k] = +e.target.value; sync(); on(c); }; }
+  sync(); return sync;
+}
+const later = f => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => { q = 0; f(); }); }; };
+
+/* =====================================================  SHARED RING LAB (hero, limited view, algorithms) */
+const RT = 8, RR = 12, DT = .03, C0 = 1.5, SG = .2, ND = 288, NS = 72;
+const LINES = [{ p: [[-.3, 5.6], [-.1, 3.4], [.2, 1.4], [0, -.4]], w: 2 }, { p: [[0, -.4], [-1.4, -2], [-3.2, -2.9], [-5.2, -2.8]], w: 1.5 }, { p: [[0, -.4], [1.3, -2.2], [3, -3.2], [5, -3.4]], w: 1.5 }, { p: [[.2, 1.6], [1.9, 1.2], [3.6, 1.5], [5.4, 1]], w: 1 }, { p: [[-3.2, -2.9], [-3.8, -1], [-3.9, 1], [-4.6, 3]], w: 1 }].map(l => ({ w: l.w, q: PA.curve(l.p, .1) }));
+const depthIn = q => q.y + Math.sqrt(Math.max(0, RT * RT - q.x * q.x)), HT = PA.tissue(800), relF = q => Math.exp(-HT.mueff * depthIn(q) / 10);
+const treeSrc = flat => { const s = []; for (const l of LINES) for (const q of l.q) { const k = l.w === 2 ? [-.16, 0, .16] : l.w === 1.5 ? [-.08, .08] : [0]; for (const o of k) s.push({ x: q.x - q.ty * o, y: q.y + q.tx * o, A: (flat ? 1 : relF(q)) * .1 / (SG * 2.507) / Math.sqrt(k.length), sig: SG }); } return s; };
+const G8 = { x0: -8, y0: -8, dx: .125, nx: 129, ny: 129 };
+const allDets = PA.ring(ND, RR);
+function sectorRecon(data, dets = allDets) { const S = []; for (let k = 0; k < NS; k++) S.push(PA.backproject(new Float32Array(G8.nx * G8.ny), data, dets, G8, { c: C0, dt: DT, from: k * ND / NS, to: (k + 1) * ND / NS })); return S; }
+const wrap = a => { a = Math.abs(a) % TAU; return a > Math.PI ? TAU - a : a; };
+function compose(S, aim, cov) { const o = new Float32Array(S[0].length), step = TAU / NS; for (let k = 0; k < NS; k++) { const w = cov >= TAU - 1e-6 ? 1 : clamp((cov / 2 - wrap((k + .5) * step - aim)) / step + .5); if (w > 0) { const s = S[k]; for (let i = 0; i < o.length; i++) o[i] += w * s[i]; } } return o; }
+const top99 = im => { const a = Float32Array.from(im).sort(); return a[Math.floor(a.length * .9985)]; };
+const seenShare = (aim, cov) => { let a = 0, n = 0; for (const l of LINES) for (const q of l.q) { n++; if (PA.visible(q, RR, aim, cov)) a++; } return a / n; };
+function vesselPaths(g, X, Y, k, aim, cov, style) { for (const l of LINES) { let run = null, on = null; const flush = () => { if (run && run.length > 1) style(run, on, l.w); }; for (const q of l.q) { const v = PA.visible(q, RR, aim, cov); if (v !== on) { flush(); run = run ? [run[run.length - 1]] : []; on = v; } run.push(q); } flush(); } }
+const trace = (g, run, X, Y) => { g.beginPath(); run.forEach((q, i) => i ? g.lineTo(X(q.x), Y(q.y)) : g.moveTo(X(q.x), Y(q.y))); };
+function ringArc(g, w, k, aim, cov, R = RR, cx = 0, cy = 0, col = SOUND) { const X = w / 2 + cx * k, Y = w / 2 + cy * k; g.lineCap = 'butt'; g.lineWidth = .7 * k; g.strokeStyle = 'rgba(143,230,239,.16)'; g.beginPath(); g.arc(X, Y, R * k, 0, TAU); g.stroke(); g.strokeStyle = col; g.setLineDash([.38 * k, .145 * k]); g.beginPath(); g.arc(X, Y, R * k, aim - cov / 2, aim + cov / 2); g.stroke(); g.setLineDash([]); g.lineCap = 'round'; }
+
+/* =====================================================  BEGINNER */
+const src = treeSrc(false), sig = PA.simulate({ src, dets: allDets, c: C0, dt: DT, N: 512 }), sect = sectorRecon(sig.map(p => PA.ubpTerm(p, DT)));
+const fieldS = PA.fieldSolver(src, SG), fullMax = top99(compose(sect, 0, TAU));
+const T_ACOUSTIC = 12.6, T_FIRST = 3.8;
+const ST = [['Pulse', 0, 2.2], ['Absorb', 2.2, 4.2], ['Expand', 4.2, 6.2], ['Travel', 6.2, 8.8], ['Detect', 8.8, 12], ['Image', 12, 15]], TEND = 15;
+const CAPS = [['A laser pulse enters the tissue', 'It lasts 10 billionths of a second.'], ['Blood absorbs the light', 'The hidden vessel warms by a few thousandths of a degree.'], ['The vessel swells and pressure jumps', 'Heating this fast makes the blood push outward. The swelling is exaggerated.'], ['An ultrasound wave spreads out', 'Sound covers 1.5 mm every millionth of a second.'], ['Detectors record the sound', 'Nearer parts of the vessel are heard first.'], ['Each signal is traced back to its origin', 'Where the paths agree, the image brightens.']];
+const B = { t: -1, play: false, cov: 360, aim: 0, demo: -1, last: 0, hold: 0 };
+const aimR = () => (B.aim - 90) * Math.PI / 180, covR = () => B.cov * Math.PI / 180;
+const stageOf = t => t < 0 ? -1 : t >= TEND ? 6 : ST.findIndex(s => t < s[2]);
+const acT = t => t < 6.2 ? 0 : t < 8.8 ? mix(0, T_FIRST, (t - 6.2) / 2.6) : mix(T_FIRST, T_ACOUSTIC, clamp((t - 8.8) / 3.2));
+// static flesh
+const flesh = (() => { const n = 640, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = c.getContext('2d'), r = PA.rng(5), R = n / 2; g.beginPath(); g.arc(R, R, R - 1, 0, TAU); g.clip(); const f = g.createLinearGradient(0, 0, 0, n); f.addColorStop(0, '#a8505a'); f.addColorStop(1, '#6d2438'); g.fillStyle = f; g.fillRect(0, 0, n, n); for (let i = 0; i < 700; i++) { const a = r() * n * .3 + R, b = r() * n * .3 + R, s = 5 + Math.abs(r()) * 9; g.fillStyle = i % 2 ? 'rgba(255,190,170,.05)' : 'rgba(50,5,20,.07)'; g.beginPath(); g.ellipse(a, b, s * 1.7, s, r(), 0, TAU); g.fill(); } g.lineWidth = 30; g.strokeStyle = '#d98f84'; g.beginPath(); g.arc(R, R, R - 14, 0, TAU); g.stroke(); g.lineWidth = 9; g.strokeStyle = '#f6c9b8'; g.beginPath(); g.arc(R, R, R - 4, 0, TAU); g.stroke(); return c; })();
+const glow = (() => { const n = 160, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = c.getContext('2d'), d = g.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + .5) / n * 16 - 8, y = (j + .5) / n * 16 - 8, q = (j * n + i) * 4; if (x * x + y * y > 63) continue; const z = y + Math.sqrt(64 - x * x), F = Math.exp(-HT.mueff * z / 10) * Math.exp(-((x / 8.5) ** 4)), k = (F * 255 | 0) * 3; d.data[q] = FLU[k]; d.data[q + 1] = FLU[k + 1]; d.data[q + 2] = FLU[k + 2]; d.data[q + 3] = 235 * Math.pow(F, .55); } g.putImageData(d, 0, 0); return c; })();
+const glowM = Object.assign(document.createElement('canvas'), { width: 160, height: 160 });
+const fCan = Object.assign(document.createElement('canvas'), { width: 184, height: 184 });
+let fKey = -1;
+function fieldImage(ct) { const key = Math.round(ct * 40); if (key === fKey) return fCan; fKey = key; const f = fieldS.at(key / 40), n = 256, m = 184, o = (n - m) / 2, g = fCan.getContext('2d'), d = g.createImageData(m, m); let mx = 1e-9; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) mx = Math.max(mx, Math.abs(f[(j + o) * n + i + o])); mx *= .6;
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const v = clamp(f[(j + o) * n + i + o] / mx, -1, 1), a = Math.pow(Math.abs(v), .75), q = (j * m + i) * 4; if (v > 0) { d.data[q] = 190; d.data[q + 1] = 247; d.data[q + 2] = 252; } else { d.data[q] = 120; d.data[q + 1] = 108; d.data[q + 2] = 255; } d.data[q + 3] = 255 * a; } g.putImageData(d, 0, 0); return fCan; }
+
+reg('cTissue', (g, w) => {
+  const V = 14.1, k = w / (2 * V), X = x => w / 2 + x * k, Y = y => w / 2 + y * k, t = B.t, st = stageOf(t), aim = aimR(), cov = covR(), z = w < 300 ? 13 : 15;
+  g.fillStyle = '#250612'; g.fillRect(0, 0, w, w);
+  const beam = t >= 0 && t < 6.2 ? (t < 4.2 ? 1 : 1 - (t - 4.2) / 2) : 0, front = t < 0 ? 0 : clamp(t / 1.7);
+  if (beam > 0) { const gr = g.createLinearGradient(0, 0, 0, Y(-3)); gr.addColorStop(0, '#ffb48f'); gr.addColorStop(1, '#ff6a3c'); g.save(); g.globalAlpha = beam * .8; g.fillStyle = gr; const yb = mix(0, Y(0), clamp(t / .5)); g.beginPath(); g.moveTo(X(-3.4), 0); g.lineTo(X(3.4), 0); g.lineTo(X(6.6), yb); g.lineTo(X(-6.6), yb); g.closePath(); g.fill(); g.restore(); }
+  const d = 2 * RT * k; g.globalAlpha = st >= 6 || st === 5 ? .5 : 1; g.drawImage(flesh, X(-RT), Y(-RT), d, d); g.globalAlpha = 1;
+  if (beam > 0 && t > .35) { const fr = 1.4 * ease(clamp((t - .35) / 1.6)), m = glowM.getContext('2d'); m.globalCompositeOperation = 'copy'; m.drawImage(glow, 0, 0); if (fr < 1.4) { m.globalCompositeOperation = 'destination-in'; const q = m.createLinearGradient(0, (fr - .4) * 160, 0, fr * 160); q.addColorStop(0, '#000'); q.addColorStop(1, 'transparent'); m.fillStyle = q; m.fillRect(0, 0, 160, 160); } g.globalAlpha = beam; g.drawImage(glowM, X(-RT), Y(-RT), d, d); g.globalAlpha = 1; }
+  const on = clamp((t - 1.6) / 1.8);                                            // vessel becomes visible as it absorbs
+  if (on > 0) { const sw = st === 2 ? 1 + .75 * Math.sin(Math.PI * clamp((t - 4.2) / 2)) : 1, wave = t >= 6.2;
+    vesselPaths(g, X, Y, k, aim, cov, (run, vis, lw) => { g.globalAlpha = wave && t < 12 ? mix(1, .4, clamp((t - 6.2) / .8)) : on; const W = (.32 + .16 * lw) * k * sw; trace(g, run, X, Y);
+      if (t >= 12 && !vis) { g.lineWidth = Math.max(2, .16 * k); g.strokeStyle = SOUND; g.setLineDash([.4 * k, .5 * k]); g.stroke(); g.setLineDash([]); }
+      else { if (st < 3) { g.lineWidth = W * 2.4; g.strokeStyle = `rgba(255,190,120,${.28 * on})`; g.stroke(); } g.lineWidth = W; const hot = st <= 1 ? on : st === 2 ? 1 - .6 * clamp((t - 4.2) / 1.2) : 0; g.strokeStyle = hot > 0 ? css(IMG, mix(.52, .97, hot)) : '#e4412f'; g.stroke(); } }); g.globalAlpha = 1; }
+  if (t >= 4.9 && t < 12.6) { const a = t < 6.2 ? clamp((t - 4.9) / .8) : t > 12 ? 1 - (t - 12) / .6 : 1, D = 184 * fieldS.dx; g.globalAlpha = a; g.drawImage(fieldImage(acT(t) * C0), X(-D / 2), Y(-D / 2), D * k, D * k); g.globalAlpha = 1; }
+  if (st === 5) { const pr = clamp((t - 12) / 2.8), a0 = aim - cov * pr / 2, a1 = aim + cov * pr / 2; g.globalAlpha = .55; g.strokeStyle = SOUND; g.lineWidth = 1.2; for (const a of pr < 1 ? [a0, a1] : []) for (const l of LINES) { const q = l.q[l.q.length >> 1]; g.beginPath(); g.moveTo(X(RR * Math.cos(a)), Y(RR * Math.sin(a))); g.lineTo(X(q.x), Y(q.y)); g.stroke(); } g.globalAlpha = 1; }
+  ringArc(g, w, k, aim, cov);
+  if (cov < TAU - .01) for (const s of [-1, 1]) { const a = aim + s * cov / 2; g.fillStyle = BONE; g.strokeStyle = '#36b3c2'; g.lineWidth = 4; g.beginPath(); g.arc(X(RR * Math.cos(a)), Y(RR * Math.sin(a)), 9, 0, TAU); g.fill(); g.stroke(); }
+  if (st < 3) { g.fillStyle = beam > 0 && t < 4.2 ? LIGHT : '#8f6470'; g.fillRect(X(-3.4), 0, 6.8 * k, .95 * k); text(g, 'Laser', X(3.7), .9 * k + 4, { z }); }
+  if (st < 0) { text(g, 'Skin', X(-4.6), Y(-4.9), { z, a: 'center' }); text(g, 'Tissue', X(0), Y(0), { z: z + 1, a: 'center' }); text(g, 'Ultrasound detectors', X(0), Y(9.9), { z, a: 'center', c: SOUND }); }
+  if (st === 1 || st === 2) text(g, st === 1 ? 'Blood vessel, warming' : 'Pressure rises here', X(0), Y(9.9), { z, w: 600, a: 'center' });
+  if (st === 3) text(g, 'Sound wave', X(0), Y(9.9), { z, a: 'center', c: SOUND, w: 600 });
+  if (t >= 12 && B.cov < 360 && seenShare(aim, cov) < .995) text(g, 'Dashed: missing from the image', w / 2, w - 8, { z: 13, a: 'center', c: SOUND });
+  else scaleBar(g, w, w, k, 5);
+});
+const compass = ['Top', 'Top right', 'Right', 'Bottom right', 'Bottom', 'Bottom left', 'Left', 'Top left'];
+const T8 = Array.from({ length: 8 }, (_, i) => (i * 36 + ND * 3 / 4) % ND), T8max = Math.max(...T8.map(i => Math.max(...sig[i])));
+reg('cRecon', (g, w) => {
+  const V = 8.4, k = w / (2 * V), X = x => w / 2 + x * k, Y = y => w / 2 + y * k, t = B.t, pr = t < 12 ? 0 : clamp((t - 12) / 2.8), aim = aimR(), cov = covR();
+  g.fillStyle = WELL; g.fillRect(0, 0, w, w); if (t >= 6.2 && t < 12) return traces(g, w, w - 6, 1);
+  if (pr <= 0) { text(g, t < 0 ? 'No image yet' : 'Waiting for sound', w / 2, w / 2, { a: 'center', z: 17, c: SOFT, halo: false }); return; }
+  const im = compose(sect, aim, cov * pr); g.drawImage(raster(im, 129, 129, IMG, v => v <= 0 ? 0 : Math.pow(v / fullMax, .55)), X(-8.0625), Y(-8.0625), 16.125 * k, 16.125 * k);
+  g.strokeStyle = 'rgba(238,191,178,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(w / 2, w / 2, RT * k, 0, TAU); g.stroke();
+  if (pr >= 1 && $('ghost').checked) vesselPaths(g, X, Y, k, aim, cov, (run, vis) => { if (vis) return; trace(g, run, X, Y); g.strokeStyle = SOUND; g.lineWidth = 2; g.setLineDash([6, 7]); g.stroke(); g.setLineDash([]); });
+  scaleBar(g, w, w, k, 5); if (w > 250) colorBar(g, w, w, IMG, '0', 'max', .55);
+});
+function traces(g, w, h, cols) { const rows = 8 / cols, cw = w / cols, rh = (h - 18) / rows, now = B.t < 6.2 ? 0 : acT(Math.min(B.t, 12)), P = 10, tx = u => u / T_ACOUSTIC * (cw - 2 * P);
+  T8.forEach((d, i) => { const c = i % cols, r = i / cols | 0, x0 = c * cw + P, y0 = r * rh + rh / 2 + 5, act = wrap(allDets[d].a - aimR()) <= covR() / 2 + .01; g.globalAlpha = act ? 1 : .25; g.strokeStyle = LINE; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + cw - 2 * P, y0); g.stroke();
+    g.strokeStyle = SOUND; g.lineWidth = 1.6; g.beginPath(); const nn = Math.min(511, now / DT | 0); for (let j = 0; j <= nn; j++) { const y = y0 - sig[d][j] / T8max * rh * .42; j ? g.lineTo(x0 + tx(j * DT), y) : g.moveTo(x0, y); } g.stroke(); text(g, compass[i] + (act ? '' : ', off'), x0, y0 - rh / 2 + 10, { z: 13, c: SOFT, halo: false });
+    if (r === rows - 1) { g.globalAlpha = 1; for (const u of [0, 5, 10]) text(g, u + (u === 10 ? ' µs' : ''), x0 + tx(u), h - 4, { z: 13, c: SOFT, a: u ? 'center' : 'left', halo: false }); } g.globalAlpha = 1; }); }
+reg('cTrace', (g, w, h) => traces(g, w, h, w > 640 ? 4 : 2));
+
+$('steps').innerHTML = ST.map((s, i) => `<button data-i="${i}" style="flex:${s[2] - s[1]}">${s[0]}</button>`).join('');
+$('steps').onclick = e => { const i = e.target.dataset.i; if (i === undefined) return; B.play = false; B.t = i === '5' ? TEND : mix(ST[i][1], ST[i][2], .72); hero(); };
+let capKey = '';
+function setCap(b, s, snd) { const k = b + s; if (k === capKey) return; capKey = k; $('capB').textContent = b; $('capS').textContent = s; $('cap').classList.toggle('snd', !!snd); }
+const aimName = d => compass[Math.round(d / 45) % 8];
+function hero() {
+  const st = stageOf(B.t), share = seenShare(aimR(), covR()), pct = Math.round(share * 100);
+  if (B.demo >= 0) demoCap(pct); else if (st < 0) setCap('A blood vessel is hidden in this tissue', 'Send a pulse to see how light turns into an image.');
+  else if (st < 6) setCap(...CAPS[st], st >= 3); else if (B.cov === 360) setCap('The hidden vessel appears', 'Now drag the detector coverage down and see what disappears.', true);
+  else setCap(pct > 97 ? 'The outline is still there' : 'Parts of the vessel vanish', pct > 97 ? 'Every section still faces a detector, though the image is dimmer.' : 'A vessel sends most of its sound out sideways. With no detector there, that section is missing.', true);
+  const a = acT(Math.min(B.t, 12)); $('clock').textContent = st < 0 ? 'Before the pulse' : st < 2 ? `${clamp(B.t / 4.2 * 10, 0, 10).toFixed(0)} ns after firing` : st === 2 ? '10 ns after firing' : st < 5 ? `${a.toFixed(1)} µs after firing` : 'Signals recorded';
+  const lis = B.t >= 6.2 && B.t < 12; $('rcT').textContent = lis ? 'Detector signals' : 'Reconstructed image'; $('rcS').textContent = lis ? '8 of 288 shown' : 'From sound alone';
+  $('scrub').value = clamp(B.t / TEND) * 1000; $('scrub').setAttribute('aria-valuetext', st < 0 ? 'Not started' : st > 5 ? 'Finished' : ST[st][0]);
+  [...$('steps').children].forEach((b, i) => i === Math.min(st, 5) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('fire').textContent = B.t < 0 ? 'Send a laser pulse' : 'Send another pulse'; $('play').disabled = B.t < 0; $('play').textContent = B.t >= TEND ? 'Replay' : B.play ? 'Pause' : 'Play';
+  $('cov').value = B.cov; $('aim').value = B.aim; const c = B.cov === 360 ? 'Full ring, 360°' : B.cov + '°'; $('covO').textContent = c; $('cov').setAttribute('aria-valuetext', c); const n = B.cov === 360 ? 'All around' : aimName(B.aim); $('aimO').textContent = n; $('aim').setAttribute('aria-valuetext', n); $('aim').disabled = B.cov === 360;
+  document.querySelectorAll('#covP button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === B.cov)); $('visN').textContent = pct + '%'; $('viewCtl').classList.toggle('nudge', B.t >= TEND && B.cov === 360);
+  $('cRecon').setAttribute('aria-label', B.t < 12 ? 'Reconstructed image, empty until the signals are recorded' : `Reconstructed branching vessel. ${pct} percent of its length faces a detector and appears.`);
+  ['cTissue', 'cRecon', 'cTrace'].forEach(paint);
+}
+function tick(now) { if (!B.play) return; const dt = Math.min(.1, (now - B.last) / 1000); B.last = now; advance(dt); hero(); if (B.play) requestAnimationFrame(tick); }
+function advance(dt) {
+  if (B.demo >= 0) return demoStep(dt);
+  if (mq.matches) { B.hold += dt; if (B.hold > 2.2) { B.hold = 0; const s = stageOf(B.t) + 1; if (s >= 5) { B.t = TEND; B.play = false; } else B.t = mix(ST[s][1], ST[s][2], .72); } return; }
+  B.t += dt; if (B.t >= TEND) { B.t = TEND; B.play = false; }
+}
+const run = () => { B.play = true; B.last = performance.now(); B.hold = 0; hero(); requestAnimationFrame(tick); };
+$('fire').onclick = () => { if (innerWidth <= 560) $('cap').scrollIntoView({ behavior: mq.matches ? 'auto' : 'smooth', block: 'start' }); B.t = mq.matches ? mix(0, 2.2, .72) : 0; B.cov = 360; B.aim = 0; B.play ? hero() : run(); };
+$('play').onclick = () => { if (B.t >= TEND) { B.t = mq.matches ? mix(0, 2.2, .72) : 0; run(); } else if (B.play) { B.play = false; hero(); } else run(); };
+$('scrub').oninput = e => { B.play = false; B.t = e.target.value / 1000 * TEND; hero(); };
+const touched = () => { if (B.t < TEND) { B.t = TEND; B.play = false; } heroSoon(); }, heroSoon = later(hero);
+$('cov').oninput = e => { B.cov = +e.target.value; touched(); }; $('aim').oninput = e => { B.aim = +e.target.value; touched(); }; $('ghost').onchange = () => hero();
+$('covP').onclick = e => { if (e.target.dataset.c) { B.cov = +e.target.dataset.c; touched(); } };
+{ // drag the ring: near an end changes coverage, elsewhere on the ring turns it
+  const c = $('cTissue'); let mode = null; const at = e => { const r = c.getBoundingClientRect(), k = r.width / 28.2, x = (e.clientX - r.left) / k - 14.1, y = (e.clientY - r.top) / k - 14.1; return { a: Math.atan2(y, x), r: Math.hypot(x, y) }; };
+  c.onpointerdown = e => { if (B.t < TEND || B.demo >= 0) return; const p = at(e); if (p.r < 9.5) return; const near = Math.abs(wrap(p.a - aimR()) - covR() / 2) * RR < 2.6; mode = B.cov === 360 || near ? 'cov' : 'aim'; if (B.cov === 360) B.aim = (Math.round((p.a * 180 / Math.PI + 270) / 5) * 5 + 360) % 360;   // open a gap where the ring is grabbed
+    c.setPointerCapture(e.pointerId); c.style.touchAction = 'none'; move(e); };
+  const move = e => { const p = at(e); if (mode === 'cov') B.cov = clamp(Math.round(wrap(p.a - aimR()) * 2 * 180 / Math.PI / 5) * 5, 30, 360); else B.aim = (Math.round((p.a * 180 / Math.PI + 90) / 5) * 5 + 360) % 360; heroSoon(); };
+  c.onpointermove = e => mode && move(e); c.onpointerup = c.onpointercancel = () => { mode = null; }; }
+// demo for recording
+const DEMO = 30.5;
+function demoCap(p) { const d = B.demo; if (d < TEND) { const s = stageOf(B.t); if (s >= 0 && s < 6) setCap(...CAPS[s], s >= 3); } else if (d < 18) setCap('The hidden vessel appears', 'Reconstructed from sound alone.'); else if (d < 21) setCap('Now take detectors away', `${Math.round(B.cov)}° of the ring still listening.`); else if (d < 25.5) setCap('Parts of the vessel vanish', `Only ${Math.round(seenShare(aimR(), Math.PI / 2) * 100)}% of it faces the remaining detectors.`); else if (d < 28) setCap('Bring the detectors back', 'The missing parts return.'); else setCap('Photoacoustic Imaging Explorer', 'Light in, sound out, image back. Try it yourself.'); }
+function demoStep(dt) { B.demo += dt; const d = B.demo; if (mq.matches) { if (d < TEND) { const s = Math.min(5, stageOf(d)); B.t = s === 5 ? TEND : mix(ST[s][1], ST[s][2], .72); } else B.t = TEND; B.cov = d < 19.5 ? 360 : d < 26.5 ? 90 : 360; } else { B.t = Math.min(TEND, d); B.cov = d < 18 ? 360 : d < 21 ? mix(360, 90, ease((d - 18) / 3)) : d < 25.5 ? 90 : d < 27.5 ? mix(90, 360, ease((d - 25.5) / 2)) : 360; } if (d >= DEMO) { B.play = false; B.cov = 360; clearTimeout(awake); awake = setTimeout(() => document.body.classList.add('awake'), 3000); } }
+$('demo').onclick = () => { clearTimeout(awake); document.body.classList.remove('awake'); document.body.classList.add('capture'); document.documentElement.requestFullscreen?.().catch(() => {}); B.demo = 0; B.aim = 0; B.cov = 360; B.t = 0; $('exit').focus({ preventScroll: true }); if (!B.play) run(); };
+function endDemo() { if (B.demo < 0 && !document.body.classList.contains('capture')) return; B.demo = -1; B.play = false; B.t = TEND; B.cov = 360; document.body.classList.remove('capture'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); hero(); $('demo').focus(); }
+let awake = 0; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, () => { if (B.demo >= 0 && B.demo < 1) return; document.body.classList.add('awake'); clearTimeout(awake); if (B.demo >= 0 && B.demo < DEMO) awake = setTimeout(() => document.body.classList.remove('awake'), 1800); });
+document.body.classList.remove('capture', 'awake');
+$('exit').onclick = endDemo; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && B.demo > 0) endDemo(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') endDemo(); if (e.key === ' ' && level === 'beginner' && B.demo < 0 && !$('dlg').open && (document.activeElement === document.body || document.activeElement === $('main'))) { e.preventDefault(); B.t < 0 ? $('fire').click() : $('play').click(); } });
+
+/* =====================================================  INTERMEDIATE */
+const BW = 36, BH = 30, RC = 25, F0 = 10, N2 = 192, NOISE = .0015;
+const I0 = { nm: 800, z: 10, place: 'line', fc: 2, fbw: 100, el: 96, lock: false }, I = { ...I0 };
+const place = { line: PA.line(N2, BW), half: PA.ring(N2, RC, 0, 15, -Math.PI, Math.PI), ring: PA.ring(N2, RC, 0, 15, -Math.PI * 1.5) };
+const GB = { x0: -18, y0: 0, dx: .125, nx: 289, ny: 241 }, GP = { x0: -18, y0: 0, dx: .25, nx: 145, ny: 121 };   // final and preview grids
+const targets = z => [{ n: 'Artery', s: .98, x: -8, z, a: .6 }, { n: 'Vein', s: .7, x: 8, z, a: .6 }, { n: 'Upright vessel', s: .85, x: 0, z, a: .3, up: 3 }];
+function buildSrc(z, nm, mueff) { const S = []; for (const q of targets(z)) { const mu = PA.muaBlood(nm, q.s); if (!q.up) S.push({ x: q.x, y: q.z, A: PA.p0kPa(mu, PA.fluence(F0, mueff, q.z)), a: q.a }); else for (let y = q.z - q.up; y <= q.z + q.up; y += .1) S.push({ x: q.x, y, A: PA.p0kPa(mu, PA.fluence(F0, mueff, y)) * .1 / (2 * q.a), a: q.a }); } return S; }
+function edgesSeen(z, pl) { const hit = (x, y, nx, ny) => { if (pl === 'ring') return true; for (const s of [1, -1]) { const u = nx * s, v = ny * s; if (pl === 'line') { if (v < -1e-6 && Math.abs(x - u / v * y) <= BW / 2) return true; } else { const Y = y - 15, b = x * u + Y * v, t = -b + Math.sqrt(b * b - (x * x + Y * Y - RC * RC)); if (Y + t * v <= 0) return true; } } return false; }; let a = 0, n = 0; for (const x of [-8, 8]) for (let i = 0; i < 60; i++) { const f = i / 60 * TAU; n += 1; a += hit(x, z, Math.cos(f), Math.sin(f)); } for (let i = 0; i <= 60; i++) { n += 2; a += 2 * hit(0, z - 3 + i / 10, 1, 0); } return a / n; }
+let R2 = null, noiseC = {}, lockMax = null, base = null, baseCtl = null;
+const noiseFor = (key, dets, band) => { if (noiseC.key !== key) noiseC = { key, v: PA.simulate({ src: [], dets, dt: DT, band, noise: NOISE }) }; return noiseC.v; };
+function calcI(grid = GB) {
+  const T = PA.tissue(I.nm), dets = place[I.place], band = { fc: I.fc, fbw: I.fbw / 100 }, S = buildSrc(I.z, I.nm, T.mueff);
+  const clean = PA.simulate({ src: S, dets, dt: DT, band, attDb: .5, ref: { x: 0, y: I.z } }), nz = noiseFor(I.place + I.fc + '_' + I.fbw, dets, band), p = clean.map((c, i) => c.map((v, j) => v + nz[i][j]));
+  const im = PA.backproject(new Float32Array(grid.nx * grid.ny), p.map(q => PA.ubpTerm(q, DT)), dets, grid, { dt: DT });
+  let pk = 0; for (const c of clean) for (const v of c) pk = Math.max(pk, Math.abs(v)); const bg = PA.bandGain(band, 1024, 1 / DT); let e = 0; for (const v of bg) e += v * v; const nr = NOISE * Math.sqrt(e / 1024);
+  let mx = 0; for (let j = Math.round(1.5 / grid.dx); j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) mx = Math.max(mx, im[j * grid.nx + i]);
+  R2 = { grid, T, dets, p, im, mx, pk, nr, snr: 20 * Math.log10(pk / nr), res: .88 * C0 / (I.fc * I.fbw / 100), edge: edgesSeen(I.z, I.place), F: PA.fluence(F0, T.mueff, I.z) };
+}
+let fineT = 0;
+function updI(ctl, preview) {
+  if (ctl && ctl.id !== baseCtl) { base = R2 && { snr: R2.snr, res: R2.res, edge: R2.edge, pk: R2.pk }; baseCtl = ctl.id; }
+  const reuse = ctl && (ctl.k === 'el'); if (!reuse || !R2) { clearTimeout(fineT); calcI(preview ? GP : GB); if (preview) fineT = setTimeout(() => { calcI(GB); if (I.lock) lockMax ??= R2.mx; paint('iRecon'); }, 110); } if (I.lock) lockMax ??= R2.mx; else lockMax = null;
+  const r = R2, pa = r.pk * 1000, d = (a, b, f) => base ? f(a, b) : 'Move a control to compare.';
+  $('rSig').textContent = (pa < 10 ? pa.toFixed(1) : pa.toFixed(0)) + ' Pa'; $('rRes').textContent = r.res.toFixed(2) + ' mm'; $('rArt').textContent = Math.round(r.edge * 100) + '%';
+  $('rSigD').textContent = `${r.snr.toFixed(0)} dB above noise. ` + d(r.snr, base?.snr, (a, b) => Math.abs(a - b) < .1 ? 'No change.' : `${sgn(a - b)} dB since you started this change.`);
+  $('rResD').textContent = 'Along the sound path. ' + d(r.res, base?.res, (a, b) => Math.abs(a - b) < .005 ? 'No change.' : a < b ? `Finer than ${b.toFixed(2)} mm.` : `Coarser than ${b.toFixed(2)} mm.`);
+  $('rArtD').textContent = d(r.edge, base?.edge, (a, b) => Math.abs(a - b) < .005 ? 'No change.' : `Was ${Math.round(b * 100)}%.`);
+  const cut = I.fc * (1 - I.fbw / 200);
+  const say = I.place === 'line' ? 'With a flat probe only the tips of the upright vessel show: its sides send sound sideways, where the probe has no detectors. ' : I.place === 'half' ? (I.z <= 12 ? 'The half ring catches sideways sound, so the upright vessel appears. ' : I.z < 18 ? 'Part of the upright vessel sits below the ends of the half ring, so that part is missing. ' : 'The upright vessel sits below the ends of the half ring, so its sideways sound passes underneath. ') : 'The full ring sees every edge. ';
+  $('iSay').textContent = say + (r.snr < 14 ? 'The signal is close to the noise, so the background turns grainy. ' : '') + (cut > 1.4 ? 'Low frequencies are cut off, so the 1.2 mm vessels look hollow: their edges outshine their middles. ' : '') + `Artery to vein brightness at ${I.nm} nm is ${(PA.muaBlood(I.nm, .98) / PA.muaBlood(I.nm, .7)).toFixed(2)} to 1.`;
+  const mu = PA.muaBlood(I.nm, .98), p0 = PA.p0kPa(mu, r.F);
+  $('chain').innerHTML = `<div>Optical absorption, μ<sub>a</sub><b>${mu.toFixed(2)} cm⁻¹</b><small>Arterial blood at ${I.nm} nm. Set by the material, not by depth.</small></div><div>Local fluence, F<b>${r.F.toPrecision(3)} mJ/cm²</b><small>Light that survives to ${I.z} mm. Starts at ${F0} at the skin.</small></div><div>Initial pressure, p₀<b>${p0.toFixed(2)} kPa</b><small>Γ × μ<sub>a</sub> × F, with Γ = 0.2. About ${(mu * r.F / 3.8).toFixed(mu * r.F > 3.8 ? 0 : 1)} thousandths of a °C.</small></div><div>Detected signal, p(r<sub>d</sub>, t)<b>${(pa < 10 ? pa.toFixed(1) : pa.toFixed(0))} Pa</b><small>Strongest peak at any detector, after spreading, absorption and filtering.</small></div>`;
+  ['iTissue', 'iRecon', 'iWave', 'iSpec'].forEach(paint);
+}
+const updSoon = (() => { let c = null; const f = later(() => updI(c, true)); return x => { c = x; f(); }; })();
+const iSpec = [{ id: 'iNm', k: 'nm', label: 'Wavelength', min: 700, max: 950, step: 10, fmt: v => v + ' nm' }, { id: 'iZ', k: 'z', label: 'Target depth', min: 4, max: 24, step: 1, fmt: v => v + ' mm' }, { type: 'seg', id: 'iPl', k: 'place', label: 'Detector placement', opts: [['line', 'Flat probe'], ['half', 'Half ring'], ['ring', 'Full ring']] }, { id: 'iFc', k: 'fc', label: 'Detector center frequency', min: 1, max: 6, step: .5, sound: 1, fmt: v => v.toFixed(1) + ' MHz' }, { id: 'iBw', k: 'fbw', label: 'Detector bandwidth', min: 40, max: 120, step: 10, sound: 1, fmt: v => `${v}%, ${(I.fc * v / 100).toFixed(1)} MHz` }, { id: 'iEl', k: 'el', label: 'Marked detector', min: 0, max: N2 - 1, step: 1, sound: 1, fmt: v => `${v + 1} of ${N2}` }, { type: 'chk', id: 'iLk', k: 'lock', label: 'Lock the image brightness scale' }, { type: 'btn', id: 'iRs', label: 'Reset the setup', act: () => { Object.assign(I, I0); base = null; } }];
+const syncI = controls($('iCtl'), iSpec, I, c => updSoon(c));
+const gluCache = {};
+reg('iTissue', (g, w, h) => { if (!R2) return; const k = w / 62, X = x => w / 2 + x * k, Y = y => (y + 10.8) * k; g.fillStyle = '#250612'; g.fillRect(0, 0, w, h);
+  g.save(); g.globalAlpha = .55; g.fillStyle = '#ff6a3c'; if (I.place !== 'line') g.fillRect(X(-14), 0, 28 * k, Y(0)); else { for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(s * 25), Y(-9)); g.lineTo(X(s * 21), Y(-10)); g.lineTo(X(s * 6), Y(0)); g.lineTo(X(s * 18), Y(0)); g.fill(); } } g.restore();
+  const n = 60, gr = g.createLinearGradient(0, Y(0), 0, Y(BH)); for (let i = 0; i <= n; i++) gr.addColorStop(i / n, css(FLU, Math.pow(PA.fluence(1, R2.T.mueff, i / n * BH), .6))); g.fillStyle = gr; g.fillRect(X(-18), Y(0), BW * k, BH * k); g.fillStyle = '#f6c9b8'; g.fillRect(X(-18), Y(0), BW * k, Math.max(3, .5 * k));
+  const z = w < 330 ? 13 : 14; for (const q of targets(I.z)) { const c = css(IMG, .45 + .1 * PA.muaBlood(I.nm, q.s) / 1.4); g.strokeStyle = BONE; g.fillStyle = q.s > .9 ? '#ff4a3a' : q.s > .8 ? '#e0344a' : '#a83a7c'; g.lineWidth = 1.5; if (q.up) { g.beginPath(); g.roundRect(X(q.x - .4), Y(q.z - q.up), .8 * k, 2 * q.up * k, .4 * k); g.fill(); g.stroke(); } else { g.beginPath(); g.arc(X(q.x), Y(q.z), Math.max(4, q.a * k), 0, TAU); g.fill(); g.stroke(); } if (!q.up) text(g, q.n, X(q.x), Y(q.z) - 10, { a: 'center', z }); }
+  g.fillStyle = SOUND; const D = R2.dets; for (let i = 0; i < D.length; i += 2) { const d = D[i]; g.save(); g.translate(X(d.x), Y(d.y)); g.rotate(Math.atan2(d.ny, d.nx)); g.fillRect(-.9 * k, -.13 * k, .9 * k, I.place === 'line' ? .26 * k : .6 * k); g.restore(); }
+  const e = D[I.el]; g.strokeStyle = SOUND; g.lineWidth = 1.2; g.setLineDash([3, 5]); for (const q of targets(I.z)) if (!q.up) { g.beginPath(); g.moveTo(X(e.x), Y(e.y)); g.lineTo(X(q.x), Y(q.z)); g.stroke(); } g.setLineDash([]); g.fillStyle = BONE; g.strokeStyle = '#36b3c2'; g.lineWidth = 3; g.beginPath(); g.arc(X(e.x) - e.nx * .5 * k, Y(e.y) - e.ny * .5 * k, 7, 0, TAU); g.fill(); g.stroke();
+  for (const v of [0, 10, 20, 30]) text(g, v + (v === 30 ? ' mm' : ''), X(-18) - 5, Y(v) + (v ? 4 : 8), { z: 13, a: 'right' }); colorBar(g, w, h, FLU, '0', String(F0), .6); });
+const drawBlock = (g, w, h, im, mx, G = GB, pw = 1) => { const k = w / (36 + G.dx); g.drawImage(raster(im, G.nx, G.ny, IMG, v => v <= 0 ? 0 : Math.pow(v / mx, pw)), 0, 0, w, (30 + G.dx) * k); return { k, X: x => (x + 18 + G.dx / 2) * k, Y: y => (y + G.dx / 2) * k }; };
+reg('iRecon', (g, w, h) => { if (!R2) return; const mx = lockMax || R2.mx, { k } = drawBlock(g, w, h, R2.im, mx, R2.grid); scaleBar(g, w, h, k, 5); colorBar(g, w, h, IMG, '0', mx.toPrecision(2) + ' kPa'); });
+reg('iWave', (g, w, h) => { if (!R2) return; const s = R2.p[I.el]; let m = 0; for (const v of s) m = Math.max(m, Math.abs(v)); m = nice(m * 1000); const A = axes(g, w, h, { x0: 0, x1: 30, y0: -m, y1: m, xt: [0, 5, 10, 15, 20, 25, 30], yt: [-m, 0, m], xl: 'Time after the pulse, µs', fy: v => String(+v.toPrecision(2)).replace('-', '−'), m: [48, 12, 34, 30] }), e = R2.dets[I.el];
+  let ly = 0; const T = targets(I.z).filter(q => !q.up).map(q => ({ n: q.n, t: Math.hypot(q.x - e.x, q.z - e.y) / C0 })).sort((a, b) => a.t - b.t), close = T[1].t - T[0].t < 5; g.strokeStyle = LIGHT; g.lineWidth = 1.5; g.setLineDash([4, 4]); T.forEach((q, i) => { g.beginPath(); g.moveTo(A.X(q.t), 28); g.lineTo(A.X(q.t), h - 34); g.stroke(); }); g.setLineDash([]);
+  if (T[1].t - T[0].t < .3) text(g, 'Artery and vein', A.X(T[0].t), 18, { a: 'center', z: 13 }); else T.forEach((q, i) => text(g, q.n, A.X(q.t) + (close ? (i ? 4 : -4) : 0), 18, { a: close ? (i ? 'left' : 'right') : 'center', z: 13 }));
+  g.strokeStyle = SOUND; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 1000; i++) { const x = A.X(i * DT), y = A.Y(s[i] * 1000); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); });
+reg('iSpec', (g, w, h) => { const A = axes(g, w, h, { x0: 700, x1: 950, y0: .02, y1: 12, xt: [700, 750, 800, 850, 900, 950], yt: [.1, 1, 10], xl: 'Wavelength, nm', log: true, m: [40, 16, 34, 12] }); const ln = (f, c) => { g.strokeStyle = c; g.lineWidth = 2.2; g.beginPath(); for (let n = 700; n <= 950; n += 5) n > 700 ? g.lineTo(A.X(n), A.Y(f(n))) : g.moveTo(A.X(n), A.Y(f(n))); g.stroke(); };
+  ln(n => PA.muaBlood(n, .98), '#ff6a55'); ln(n => PA.muaBlood(n, .7), '#d58be0'); ln(n => PA.tissue(n).mua, SOFT); text(g, 'Vein', A.X(706), A.Y(4.6) - 4, { z: 13, c: '#e8b0f0' }); text(g, 'Artery', A.X(706), A.Y(1.25), { z: 13, c: '#ff9a88', b: 'top' }); text(g, 'Background tissue', A.X(706), A.Y(.075), { z: 13, c: SOFT });
+  g.strokeStyle = BONE; g.lineWidth = 1.5; g.beginPath(); g.moveTo(A.X(I.nm), 8); g.lineTo(A.X(I.nm), h - 34); g.stroke(); for (const [f, c] of [[n => PA.muaBlood(n, .98), '#ff6a55'], [n => PA.muaBlood(n, .7), '#d58be0'], [n => PA.tissue(n).mua, SOFT]]) { g.fillStyle = c; g.strokeStyle = WELL; g.beginPath(); g.arc(A.X(I.nm), A.Y(f(I.nm)), 5, 0, TAU); g.fill(); g.stroke(); } });
+
+/* =====================================================  LESSONS (beginner, intermediate) */
+const TOPICS = [['light', 'Light in tissue'], ['sound', 'Sound waves'], ['detect', 'Detection'], ['recon', 'Reconstruction'], ['medicine', 'Medical uses']];
+const go = t => `<button class="try" data-jump="${t}">Show this moment</button>`, set = (o, l) => `<button class="try" data-set='${JSON.stringify(o)}'>${l}</button>`;
+const eq = (m, s) => `<div class="eq">${m}<small>${s}</small></div>`;
+const LES = {
+  beginner: {
+    light: ['Blood drinks in the light', `<p>Shine a flashlight through your hand and it glows red. Light scatters in every direction as it goes, so the deeper you look, the dimmer it gets.</p><p>Near-infrared light travels furthest, because tissue absorbs little of it. Blood absorbs far more, thanks to hemoglobin. That difference is what the image is made of.</p>${go(1)}`, () => `<h3 style="padding-bottom:14px">Absorption at 800 nm, per centimeter</h3><div class="bars"><div><span>Blood<b>4.4</b></span><i style="width:100%"></i></div><div><span>Surrounding tissue<b>${HT.mua.toFixed(2)}</b></span><i style="width:${HT.mua / 4.36 * 100}%"></i></div></div><p class="note" style="padding-top:14px">Model tissue with 1% blood and 65% water.</p>`],
+    sound: ['A tiny, sudden warming makes sound', `<p>The pulse is so short that the heated blood has no time to expand while the light is on. Pressure jumps instead, then escapes as an ultrasound wave.</p><p>Warm the same blood slowly and it would expand gently, with almost no sound. Speed is what matters.</p>${go(2)}`, () => `<h3 style="padding-bottom:14px">How long things take</h3><div class="bars"><div><span>The laser pulse<b>10 ns</b></span><i style="width:14%"></i></div><div><span>Pressure leaving a 0.4 mm vessel<b>about 270 ns</b></span><i style="width:35%"></i></div><div><span>Sound reaching the detectors<b>4 to 12 µs</b></span><i style="width:58%"></i></div><div><span>Heat leaking out of that vessel<b>about 1 s</b></span><i style="width:100%"></i></div></div><p class="note" style="padding-top:14px">Bar length steps up by powers of ten: a logarithmic scale.</p>`],
+    detect: ['Time tells you distance', `<p>Each detector is an ultrasound microphone. It knows when the pulse fired and when the sound arrived. The gap between them gives the distance.</p><p>Light arrives almost at once, so only the sound's one-way trip counts. In ordinary ultrasound, the sound has to travel in and back.</p>${go(4)}`, () => `<div class="ctl"><label for="dist">Distance to the vessel<output id="distO"></output></label><input type="range" class="s" id="dist" min="1" max="50" value="15"></div><p>The sound arrives after</p><p class="big" id="distT"></p><p class="note" style="padding-top:8px">Distance divided by 1,500 m/s.</p>`],
+    recon: ['Many circles, one crossing point', `<p>One detector knows how far away the vessel is, but not in which direction. So the vessel could be anywhere on a circle around it.</p><p>Add detectors and the circles cross. The crossing is where the sound began. Do this for every signal and an image builds up.</p>${go(5)}`, () => `<figure><canvas id="mini" role="img" aria-label="Back-projected circles from the chosen number of detectors, crossing at one point"></canvas></figure><div class="ctl" style="max-width:380px"><label for="nd">Detectors<output id="ndO"></output></label><input type="range" class="s" id="nd" min="0" max="7" value="1"></div>`],
+    medicine: ['Where it is used', `<p>The method shows blood without radioactive tracers or X-rays, and usually without an injected dye. Using two or more colors of light, it can also estimate how much oxygen the blood carries.</p><p>It reaches a few centimeters at most, because light fades with depth. Most uses beyond breast imaging are still research.</p>`, () => `<dl class="apps"><div><dt>Breast</dt><dd>One system that combines this method with ultrasound was <a href="https://www.fda.gov/medical-devices/recently-approved-devices/imagior-breast-imaging-system-p200003">approved by the US FDA in January 2021</a> to help assess suspicious lumps.</dd></div><div><dt>Bowel</dt><dd>In a <a href="https://doi.org/10.1056/NEJMc1612455">2017 study of people with Crohn's disease</a>, hemoglobin signals from the bowel wall tracked inflammation.</dd></div><div><dt>Skin and small vessels</dt><dd>Close to the surface, higher frequencies <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6911900">show fine vessels and pigmented spots</a>.</dd></div><div><dt>Brain</dt><dd>Researchers have <a href="https://www.nature.com/articles/s41551-021-00735-8">mapped brain activity</a> in patients who had part of the skull removed. Seeing through intact bone is much harder.</dd></div></dl>`]
+  },
+  intermediate: {
+    light: ['Color picks the target, depth sets the price', `<p>Oxygen changes how blood absorbs. Below about 800 nm, venous blood absorbs more than arterial blood. Above it, the order flips. Comparing wavelengths is how oxygenation is estimated.</p><p>Depth costs signal exponentially. In this tissue, light at 800 nm falls to 37% roughly every 7.6 mm.</p>`, () => eq('<i>F</i>(<i>z</i>) ≈ <i>F</i><sub>0</sub> <i>e</i><sup>−<i>μ</i><sub>eff</sub> <i>z</i></sup> &nbsp; <i>μ</i><sub>eff</sub> = √(3<i>μ</i><sub>a</sub>(<i>μ</i><sub>a</sub> + <i>μ</i><sub>s</sub>′))', 'Fluence F in mJ/cm². Absorption μa and reduced scattering μs′ in cm⁻¹. The formula describes light well below the surface.') + `<div class="row">${set({ nm: 750, place: 'ring' }, 'Vein brighter: 750 nm')}${set({ nm: 900, place: 'ring' }, 'Artery brighter: 900 nm')}${set({ z: 22 }, 'Go deep: 22 mm')}</div>`],
+    sound: ['Pressure first, wave second', `<p>The pulse ends before pressure can escape the vessel. This is stress confinement. It is why the starting pressure can be written as one simple product.</p><p>The wave then spreads and weakens. A small round vessel sends an N-shaped pulse: a push, then a pull. The pulse lasts as long as sound takes to cross the vessel.</p>`, () => eq('<i>p</i><sub>0</sub> = Γ <i>μ</i><sub>a</sub> <i>F</i>', 'p₀ in kPa when μa is in cm⁻¹ and F in mJ/cm². Γ, the Grüneisen parameter, has no unit and is about 0.2 in soft tissue.') + eq('<i>p</i>(<i>r</i>, <i>t</i>) = <i>p</i><sub>0</sub> (<i>r</i> − <i>ct</i>) / 2<i>r</i> &nbsp; for |<i>r</i> − <i>ct</i>| &lt; <i>a</i>', 'Wave outside a uniform sphere of radius a, at distance r from its center.') + `<div class="row">${set({ place: 'ring', el: 48, fc: 2, fbw: 120, z: 10 }, 'See the push and pull')}</div>`],
+    detect: ['Every detector hears only part of the sound', `<p>A detector responds to a band of frequencies. A wider band gives a shorter pulse and finer detail along the sound path.</p><p>Small vessels make high frequencies and large ones make low frequencies. If the band misses the low end, a large vessel keeps its edges and loses its middle.</p>`, () => eq('<i>δ</i> ≈ 0.88 <i>c</i> / <i>B</i>', 'Resolution δ along the sound path. c is the sound speed and B the −6 dB bandwidth. Holds for a smooth Gaussian band.') + `<div class="row">${set({ fc: 1.5, fbw: 60, place: 'ring', z: 10 }, 'Blur it: 1.5 MHz')}${set({ fc: 5.5, fbw: 60, place: 'ring', z: 10 }, 'Hollow it: 5.5 MHz')}</div><p class="note" style="padding-top:14px">From the creator's group: <a href="https://doi.org/10.1364/BOE.446087">Manwar and colleagues 2022</a> compared six commercial detector arrays for imaging the newborn brain through the soft spot of the skull.</p>`],
+    recon: ['Position decides which edges appear', `<p>Reconstruction can only use sound that reaches a detector. A vessel sends its strongest wave at right angles to its length, so an upright vessel under a flat probe is nearly silent.</p><p>Moving the detectors fixes this. Raising the laser energy does not.</p>`, () => `<div class="row">${set({ place: 'line', z: 12, fc: 2, fbw: 100 }, 'Lose it: flat probe')}${set({ place: 'half', z: 20, fc: 2, fbw: 100 }, 'Half ring, 20 mm')}${set({ place: 'ring', z: 12, fc: 2, fbw: 100 }, 'Recover it: full ring')}</div><p class="note" style="padding-top:14px">Faint arcs around the vessels are a second effect. Back-projection spreads each signal along a circle, and with few viewing angles the circles don't cancel.</p>`],
+    medicine: ['Real systems are trade-offs', `<p>A handheld probe reaches most of the body but sees from one side. A ring sees more edges but only fits parts that go inside it, such as a breast or a finger.</p><p>Superficial imaging can use high frequencies for detail. Deep imaging must use lower ones, because tissue absorbs high-frequency sound more strongly.</p>`, () => `<div class="row">${set({ nm: 800, z: 20, place: 'ring', fc: 2, fbw: 80 }, 'Breast-style ring')}${set({ nm: 850, z: 12, place: 'line', fc: 4, fbw: 60 }, 'Handheld probe')}${set({ nm: 800, z: 4, place: 'line', fc: 5, fbw: 100 }, 'Shallow and sharp')}</div><p class="note" style="padding-top:14px">Illustrative settings in this simulation, not the specifications of any product.</p>`]
+  }
+};
+const topic = { beginner: 'light', intermediate: 'light', advanced: 'light' };
+const tabHTML = (lv, cur) => TOPICS.map(([k, n]) => `<button role="tab" id="${lv}-tab-${k}" data-t="${k}" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}">${n}</button>`).join('');
+function tabEvents(host, cb) { host.onclick = e => { const b = e.target.closest('[data-t]'); if (b) cb(b.dataset.t, false); }; host.onkeydown = e => { const i = TOPICS.findIndex(t => t[0] === e.target.dataset.t), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; const n = e.key === 'Home' ? 0 : e.key === 'End' ? 4 : d ? (i + d + 5) % 5 : -1; if (n >= 0 && i >= 0) { e.preventDefault(); cb(TOPICS[n][0], true); } }; }
+function lessons(lv, focus) {
+  const host = $('less-' + lv), [h, p, side] = LES[lv][topic[lv]]; if (!host.firstChild) { host.innerHTML = `<div class="tabs" role="tablist" aria-label="Topic"></div><div class="les" role="tabpanel"></div>`; tabEvents(host.firstChild, (t, f) => { topic[lv] = t; setHash(); lessons(lv, f); }); }
+  host.firstChild.innerHTML = tabHTML(lv, topic[lv]); if (focus) $(`${lv}-tab-${topic[lv]}`).focus(); const L = host.lastChild; L.setAttribute('aria-labelledby', `${lv}-tab-${topic[lv]}`);
+  L.innerHTML = `<div class="tx"><h2>${h}</h2>${p}</div><div>${side()}</div>`;
+  if ($('dist') && lv === 'beginner') { const f = () => { const d = +$('dist').value; $('distO').textContent = d + ' mm'; $('distT').textContent = (d / 1.5).toFixed(1) + ' µs'; }; $('dist').oninput = f; f(); }
+  if ($('mini') && lv === 'beginner') { const NN = [1, 2, 3, 5, 8, 16, 32, 64], f = () => { $('ndO').textContent = NN[$('nd').value]; $('nd').setAttribute('aria-valuetext', NN[$('nd').value]); paint('mini'); }; reg('mini', miniDraw(NN)); $('nd').oninput = f; f(); }
+}
+const miniDraw = NN => (g, w) => { const n = NN[$('nd').value], D = PA.ring(n, 12, 0, 0, -Math.PI / 2 - Math.PI / n), q = { x: 2.5, y: -1 }, k = w / 28, X = x => w / 2 + x * k; g.fillStyle = WELL; g.fillRect(0, 0, w, w); const sm = PA.simulate({ src: [{ ...q, A: 1, sig: .35 }], dets: D, N: 1024 }).map(p => PA.ubpTerm(p, DT)), G = { x0: -13, y0: -13, dx: .2, nx: 131, ny: 131 }, im = new Float32Array(131 * 131);
+  for (let j = 0, i = 0; j < 131; j++) for (let x = 0; x < 131; x++, i++) for (let m = 0; m < n; m++) { const u = Math.hypot(-13 + x * .2 - D[m].x, -13 + j * .2 - D[m].y) / (C0 * DT), a = u | 0; if (a < 1022) im[i] += (sm[m][a] + (u - a) * (sm[m][a + 1] - sm[m][a])) / n; }
+  g.drawImage(raster(im, 131, 131, IMG, v => v), X(-13.1), X(-13.1), 26.2 * k, 26.2 * k); g.fillStyle = SOUND; for (const d of D) { g.beginPath(); g.arc(X(d.x), X(d.y), n > 16 ? 3 : 6, 0, TAU); g.fill(); } if (n < 3) text(g, 'It could be anywhere on this circle', w / 2, w - 12, { a: 'center', z: 13 }); };
+document.addEventListener('click', e => { const j = e.target.closest('[data-jump]'), s = e.target.closest('[data-set]'); if (j) { B.play = false; const i = +j.dataset.jump; B.t = i === 5 ? 13.4 : mix(ST[i][1], ST[i][2], .72); hero(); document.querySelector('.hero').scrollIntoView({ behavior: mq.matches ? 'auto' : 'smooth' }); } if (s) { Object.assign(I, I0, JSON.parse(s.dataset.set)); syncI(); updI({ id: 'preset' + s.dataset.set }); document.querySelector('.lab2').scrollIntoView({ behavior: mq.matches ? 'auto' : 'smooth' }); } });
+
+/* =====================================================  ADVANCED */
+const SUB = { L: null, R: null };                                              // current drawing data
+const exps = {
+  light: {
+    h: 'Bright does not mean absorbing', p: 'Five identical vessels at five depths. A photoacoustic image shows pressure, which mixes absorption with light. Ignore the light and deep vessels look like weak absorbers.',
+    S: { blood: 1, guess: 1, nm: 800 }, wide: true,
+    ctl: S => [{ id: 'aBl', k: 'blood', label: 'True blood content of the tissue', min: .5, max: 4, step: .1, fmt: v => v.toFixed(1) + '%' }, { id: 'aGu', k: 'guess', label: 'Blood content assumed in the correction', min: .5, max: 4, step: .1, fmt: v => v.toFixed(1) + '%' }, { id: 'aNm', k: 'nm', label: 'Wavelength', min: 700, max: 950, step: 10, fmt: v => v + ' nm' }],
+    run(S) {
+      const T = PA.tissue(S.nm, S.blood / 100), G = PA.tissue(S.nm, S.guess / 100), mu = PA.muaBlood(S.nm, .7), Z = [4, 8, 12, 16, 20], xs = [-12, -6, 0, 6, 12], band = { fc: 2, fbw: 1.2 }, dets = place.ring;
+      this.k ??= (() => { const p = PA.simulate({ src: [{ x: 0, y: 12, A: 1, a: .4 }], dets, dt: DT, band }).map(q => PA.ubpTerm(q, DT)); return PA.backproject(new Float32Array(9), p, dets, { x0: -.125, y0: 11.875, dx: .125, nx: 3, ny: 3 }, { dt: DT }).reduce((s, v) => s + v / 9, 0); })();
+      const p = PA.simulate({ src: Z.map((z, i) => ({ x: xs[i], y: z, A: PA.p0kPa(mu, PA.fluence(F0, T.mueff, z)), a: .4 })), dets, dt: DT, band, noise: .0003 }).map(q => PA.ubpTerm(q, DT)), im = PA.backproject(new Float32Array(GB.nx * GB.ny), p, dets, GB, { dt: DT }), k = this.k * PA.GRUN;
+      const na = im.map(v => v / (k * F0)), co = im.map((v, i) => v / (k * PA.fluence(F0, G.mueff, (i / GB.nx | 0) * GB.dx))), at = (m, i) => { let s = 0; for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) s += m[(Math.round(Z[i] / GB.dx) + u) * GB.nx + Math.round((xs[i] + 18) / GB.dx) + v]; return s / 9; };
+      const top = mu * 1.5, dr = m => (g, w, h) => { const { k, X, Y } = drawBlock(g, w, h, m, top); Z.forEach((z, i) => text(g, z + ' mm', X(xs[i]), Y(z) + 24, { a: 'center', z: 13, c: SOFT })); colorBar(g, w, h, IMG, '0', top.toFixed(1) + ' cm⁻¹'); };
+      const N = Z.map((_, i) => at(na, i)), C = Z.map((_, i) => at(co, i)); this.out = { N, C, mu };
+      // two-wavelength oxygenation without fluence correction
+      const s2 = Z.map(z => { const a = PA.muaBlood(750, .7) * PA.fluence(1, PA.tissue(750, S.blood / 100).mueff, z), b = PA.muaBlood(850, .7) * PA.fluence(1, PA.tissue(850, S.blood / 100).mueff, z), o1 = PA.muaBlood(750, 1), d1 = PA.muaBlood(750, 0), o2 = PA.muaBlood(850, 1), d2 = PA.muaBlood(850, 0), D = o1 * d2 - o2 * d1, o = (a * d2 - b * d1) / D, h = (o1 * b - o2 * a) / D; return o / (o + h); }); this.out.s2 = s2;
+      const e = C[4] / mu - 1;
+      return { L: dr(na), R: dr(co), lt: ['Light ignored', 'Every depth treated as fully lit'], rt: ['Light corrected', 'Divided by modeled fluence'], xt: ['Estimated absorption at each depth', 'True value ' + mu.toFixed(2) + ' cm⁻¹'],
+        X: (g, w, h) => { const ym = Math.max(mu * 1.6, Math.min(mu * 3, Math.max(...C) * 1.1)), A = axes(g, w, h, { x0: 0, x1: 24, y0: 0, y1: ym, xt: Z, yt: [0, 2, 4, 6, 8, 10, 12, 15, 20].filter(v => v <= ym), xl: 'Vessel depth, mm' }); g.strokeStyle = BONE; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(A.X(0), A.Y(mu)); g.lineTo(A.X(24), A.Y(mu)); g.stroke(); g.setLineDash([]); Z.forEach((z, i) => { const b = Math.min(24, w / 26); g.fillStyle = '#e2532f'; const y1 = A.Y(Math.max(0, N[i])); g.fillRect(A.X(z) - b - 1, y1, b, A.Y(0) - y1); g.fillStyle = SOUND; const y2 = A.Y(clamp(C[i], 0, ym)); g.fillRect(A.X(z) + 1, y2, b, A.Y(0) - y2); }); text(g, 'Light ignored', A.X(.4), 14, { z: 13, c: '#ff9a78' }); text(g, 'Light corrected', A.X(.4) + 100, 14, { z: 13, c: SOUND }); },
+        say: `At 20 mm, ignoring light reads ${(N[4] / mu * 100).toFixed(0)}% of the true absorption. ${Math.abs(e) < .2 ? 'With the right tissue model the correction recovers it, and amplifies the noise at depth.' : e > 0 ? `The correction assumes too much blood, so it overshoots by ${(e * 100).toFixed(0)}%.` : `The correction assumes too little blood, so it still falls ${(-e * 100).toFixed(0)}% short.`}` };
+    },
+    ass: ['Fluence follows the one-dimensional diffusion estimate F₀ exp(−μeff z) in tissue that is the same everywhere.', 'All five vessels hold venous blood at 70% oxygenation and are 0.8 mm across. Shading inside and between vessels is ignored.', 'The Grüneisen parameter is known and equal everywhere. In practice it is neither.', 'Full ring of 192 detectors, 2 MHz center, 120% bandwidth, small added noise. Image values are averaged over the middle of each vessel and calibrated with one reference vessel at 12 mm.'],
+    deep: x => [`<h3>Why depth and absorption get tangled</h3><p>Fluence depends on absorption everywhere above the target. That makes the inverse problem nonlinear: one image of pressure cannot separate the two without a model or extra measurements.</p>${eq('<i>p</i><sub>0</sub>(<b>r</b>, λ) = Γ(<b>r</b>) <i>μ</i><sub>a</sub>(<b>r</b>, λ) <i>F</i>(<b>r</b>, λ; <i>μ</i><sub>a</sub>, <i>μ</i><sub>s</sub>′)', 'The fluence F is itself a function of the unknown optical properties.')}<p class="note">From the creator: <a href="https://doi.org/10.1109/TMI.2023.3324922">Ranjbaran and colleagues 2024</a> tackle this inverse problem in simulation, using iteratively refined wavefield reconstruction inversion.</p>`, `<h3>It bends oxygenation too</h3><p>Tissue filters each color differently, so the error does not cancel in a ratio. Unmixing 750 and 850 nm images without correcting the light turns a true 70% into:</p><div class="bars">${[0, 2, 4].map(i => `<div><span>${[4, 8, 12, 16, 20][i]} mm deep<b>${(x.s2[i] * 100).toFixed(0)}%</b></span><i style="width:${clamp(x.s2[i]) * 100}%"></i></div>`).join('')}</div><p class="note">Calculated for the blood content chosen above. This is called spectral coloring.</p>`]
+  },
+  sound: {
+    h: 'The wrong speed moves and splits things', p: 'Reconstruction turns time into distance using an assumed speed of sound. If the assumption is off by a few percent, every circle has the wrong radius.',
+    S: { ct: 1.54, cr: 1.48, geo: 'ring' }, wide: true,
+    ctl: S => [{ id: 'aCr', k: 'cr', label: 'Speed assumed in reconstruction', min: 1.4, max: 1.62, step: .01, sound: 1, fmt: v => (v * 1000).toFixed(0) + ' m/s' }, { id: 'aCt', k: 'ct', label: 'True speed in the tissue', min: 1.42, max: 1.6, step: .01, sound: 1, fmt: v => (v * 1000).toFixed(0) + ' m/s' }, { type: 'seg', id: 'aGe', k: 'geo', label: 'Detectors', opts: [['ring', 'Full ring'], ['line', 'Flat probe']] }],
+    run(S) {
+      const dets = place[S.geo], srcs = [-12, -6, 0, 6, 12].flatMap((x, i) => [{ x, y: 8 + (i % 2) * 14, A: 1, a: .4 }]).concat({ x: 0, y: 15, A: 1, a: .4 }), band = { fc: 2.5, fbw: 1 }, key = S.ct + S.geo;
+      if (this.key !== key) { this.key = key; this.d = PA.simulate({ src: srcs, dets, c: S.ct, dt: DT, band }).map(q => PA.ubpTerm(q, DT)); this.good = PA.backproject(new Float32Array(GB.nx * GB.ny), this.d, dets, GB, { c: S.ct, dt: DT }); }
+      const bad = PA.backproject(new Float32Array(GB.nx * GB.ny), this.d, dets, GB, { c: S.cr, dt: DT }), mx = this.good.subarray(GB.nx * 16).reduce((m, v) => Math.max(m, v), 0);
+      const off = S.geo === 'ring' ? RC * Math.abs(S.cr / S.ct - 1) : 15 * (S.cr / S.ct - 1), dr = m => (g, w, h) => { const { k, X, Y } = drawBlock(g, w, h, m, mx, GB, .55); g.strokeStyle = SOUND; g.lineWidth = 1.2; for (const q of srcs) { g.beginPath(); g.arc(X(q.x), Y(q.y), 1.5 * k, 0, TAU); g.stroke(); } scaleBar(g, w, h, k, 5); colorBar(g, w, h, IMG, '0', 'max', .55); };
+      const col = m => Array.from({ length: 81 }, (_, j) => m[(80 + j) * GB.nx + (GB.nx >> 1)]), A0 = col(this.good), A1 = col(bad), pk = Math.max(...A1), same = Math.abs(S.cr - S.ct) < .002; this.out = { pk: pk / Math.max(...A0), off, zpk: 10 + A1.indexOf(pk) * .125 };
+      return { L: dr(this.good), R: dr(bad), lt: ['Correct speed', (S.ct * 1000).toFixed(0) + ' m/s'], rt: ['Assumed speed', (S.cr * 1000).toFixed(0) + ' m/s'], xt: ['Brightness down the center line', 'Vessel truly at 15 mm'],
+        X: (g, w, h) => { const m = Math.max(...A0), A = axes(g, w, h, { x0: 10, x1: 20, y0: -.4, y1: 1.1, xt: [10, 12, 14, 16, 18, 20], yt: [0, 1], xl: 'Depth, mm' }); for (const [a, c] of [[A0, SOFT], [A1, SOUND]]) { g.strokeStyle = c; g.lineWidth = 2.2; g.beginPath(); a.forEach((v, j) => { const d = 10 + j * .125; const y = A.Y(Math.max(-.4, v / m)); d === 10 ? g.moveTo(A.X(d), y) : g.lineTo(A.X(d), y); }); g.stroke(); } text(g, 'Correct speed', A.X(10.15), 26, { z: 13, c: SOFT }); text(g, 'Assumed speed', A.X(10.15), 43, { z: 13, c: SOUND }); },
+        say: same ? 'The assumed speed matches the tissue, so the two images are identical.' : S.geo === 'ring' ? `A ${(Math.abs(S.cr / S.ct - 1) * 100).toFixed(1)}% speed error puts every circle ${off.toFixed(2)} mm off at the ring's center. Points spread into rings and crescents, and the central peak falls to ${Math.round(Math.max(0, this.out.pk) * 100)}%.` : `With a flat probe the error looks harmless: the vessel at 15 mm moves about ${Math.abs(off).toFixed(1)} mm ${off < 0 ? 'shallower' : 'deeper'} and blurs sideways.` };
+    },
+    ass: ['One uniform speed of sound in the whole field, for tissue and coupling water alike. Real tissue varies: fat is slower than muscle or gland.', 'Six spherical absorbers, 0.8 mm across, all with the same starting pressure. Light is uniform.', '192 detectors, 2.5 MHz center, 100% bandwidth, no noise and no sound absorption.', 'Cyan circles, 3 mm across, mark the true positions. Both images share one compressed brightness scale (power 0.55).'],
+    deep: () => [`<h3>Why a ring is so sensitive</h3><p>Opposite detectors make opposite errors. One pulls the point toward itself while the other pushes it away, so the point splits. A flat probe only looks from one side, so the same error becomes a shift you may never notice.</p>${eq('Δ<i>r</i> ≈ <i>r</i> (<i>c</i><sub>assumed</sub> − <i>c</i><sub>true</sub>) / <i>c</i><sub>true</sub>', 'Radius error for a source at distance r from the detector.')}`, `<h3>What people do about it</h3><ul><li>Sweep the assumed speed and keep the sharpest image. This is quick, and it corrects only the average.</li><li>Measure a sound-speed map with ultrasound tomography in the same session.</li><li>Estimate speed and pressure together from the photoacoustic data. This problem is unstable without extra constraints.</li></ul>`]
+  },
+  detect: {
+    h: 'Missing views leave missing edges', p: 'The same signals, reconstructed with every detector and with only some. An edge can be recovered when a line at right angles to it meets a detector.',
+    S: { cov: 120, aim: 0, ph: 'tree', sg: false },
+    ctl: S => [{ id: 'aCo', k: 'cov', label: 'Detector coverage', min: 30, max: 360, step: 5, sound: 1, fmt: v => v + '°' }, { id: 'aAi', k: 'aim', label: 'Where the detectors sit', min: 0, max: 355, step: 5, sound: 1, fmt: v => S.cov === 360 ? 'All around' : aimName(v) }, { type: 'seg', id: 'aPh', k: 'ph', label: 'Object', opts: [['tree', 'Vessel tree'], ['disc', 'Solid ball']] }, { type: 'chk', id: 'aSg', k: 'sg', label: 'Show negative values' }],
+    run(S) {
+      this.c ??= {}; const D = this.c[S.ph] ??= (() => { const sc = S.ph === 'tree' ? (() => sectorRecon(PA.simulate({ src: treeSrc(true), dets: allDets, dt: DT, N: 512 }).map(q => PA.ubpTerm(q, DT))))() : sectorRecon(PA.simulate({ src: [{ x: 0, y: 0, A: 1, a: 3 }], dets: allDets, dt: DT, N: 512, edge: .12 }).map(q => PA.ubpTerm(q, DT))), f = compose(sc, 0, TAU); return { sc, f, mx: top99(f) }; })();
+      const aim = (S.aim - 90) * Math.PI / 180, cov = S.cov * Math.PI / 180, part = compose(D.sc, aim, cov), share = S.ph === 'tree' ? seenShare(aim, cov) : Math.min(1, 2 * S.cov / 360); this.out = { share, part, full: D.f, mx: D.mx };
+      const dr = (m, a, c, gh) => (g, w) => { const V = 13, k = w / (2 * V), X = x => w / 2 + x * k; g.fillStyle = WELL; g.fillRect(0, 0, w, w); g.save(); g.beginPath(); g.arc(w / 2, w / 2, 8 * k, 0, TAU); g.clip(); g.drawImage(raster(m, 129, 129, S.sg ? SGN : IMG, S.sg ? v => .5 + .5 * v / D.mx : v => v <= 0 ? 0 : Math.pow(v / D.mx, .8)), X(-8.0625), X(-8.0625), 16.125 * k, 16.125 * k); g.restore(); ringArc(g, w, k, a, c);
+        if (gh) { g.strokeStyle = BONE; g.lineWidth = 1.6; g.setLineDash([5, 6]); if (S.ph === 'tree') vesselPaths(g, X, X, k, a, c, (run, v) => { if (!v) { trace(g, run, X, X); g.stroke(); } }); else if (share < 1) for (const s of [1, -1]) { g.beginPath(); g.arc(w / 2, w / 2, 3 * k, a + s * (cov / 2), a + s * (Math.PI - cov / 2), s < 0); g.stroke(); } g.setLineDash([]); }
+        colorBar(g, w, w, S.sg ? SGN : IMG, S.sg ? '−' : '0', S.sg ? '+' : 'max', S.sg ? 1 : .8); };
+      return { L: dr(D.f, 0, TAU), R: dr(part, aim, cov, true), lt: ['Full ring', '360°'], rt: ['Limited view', S.cov + '°'], say: `${Math.round(share * 100)}% of the ${S.ph === 'tree' ? 'vessel length' : "ball's outline"} meets the visibility rule. Dashed lines mark the rest. ${S.sg ? 'Violet bands are negative values. An initial pressure rise cannot be negative, so these are artifacts.' : S.ph === 'disc' && S.cov >= 180 ? 'For a ball at the center, half a ring already covers every edge direction.' : 'Turn on negative values to see the streaks a normal display hides.'}` };
+    },
+    ass: ['288 ideal point detectors on a 24 mm ring with unlimited bandwidth and no noise. Any loss you see comes from geometry alone.', 'Uniform light and a uniform speed of 1,500 m/s.', 'Partial images keep the full-ring weights, so losing detectors also dims the edges that remain.', 'The object lies in the plane of the ring. The rule is about sharp edges; slow variations inside an object are affected as well.', 'Even with the full ring, a flat ring catches only sound travelling in its own plane. This leaves a negative halo around the ball that better coverage in the plane cannot remove.'],
+    deep: () => [`<h3>The visibility rule</h3><p>A smooth edge sends its wave out along its normal, in both directions. If either direction meets a detector, that edge can be recovered stably. If neither does, no algorithm can restore it from these data alone.</p><p>For a point inside the area enclosed by the arc and the straight line joining its ends, every edge direction is covered.</p><p class="note">Xu, Wang, Ambartsoumian and Kuchment, <a href="https://resolver.caltech.edu/CaltechAUTHORS:20161207-160158037">Medical Physics 2004</a>.</p><p class="note">From the creator: <a href="https://doi.org/10.1002/jbio.202400125">Ranjbaran and colleagues 2024</a> address a related limit, the field of view of circular-scanning systems.</p>`, `<h3>Ways to win edges back</h3><ul><li>Rotate the probe or the subject and combine the views.</li><li>Place an acoustic reflector opposite the probe, which acts as a second, virtual probe.</li><li>Use iterative or learned reconstruction with prior knowledge. The missing edges then come from the prior, not from the measurement, and should be read that way.</li></ul>`]
+  },
+  recon: {
+    h: 'Same signals, different algorithms', p: 'Simple delay-and-sum adds up raw pressure. Universal back-projection first applies a time-derivative filter derived from the wave equation. Then see what happens with too few detectors.',
+    S: { nd: 144, noise: 0 },
+    ctl: S => [{ id: 'aNd', k: 'nd', label: 'Detectors in the ring', min: 12, max: 288, step: 4, sound: 1, fmt: v => String(v) }, { id: 'aNo', k: 'noise', label: 'Added noise', min: 0, max: 60, step: 5, sound: 1, fmt: v => v ? v + '% of peak' : 'None' }],
+    run(S) {
+      const dets = PA.ring(S.nd, RR); this.src ??= treeSrc(true); const p = PA.simulate({ src: this.src, dets, dt: DT, N: 512 }); this.pk ??= Math.max(...p.map(q => Math.max(...q))); const r = PA.rng(11); if (S.noise) p.forEach(q => { for (let i = 0; i < q.length; i++) q[i] += S.noise / 100 * this.pk * r(); });
+      const o = () => new Float32Array(G8.nx * G8.ny), das = PA.backproject(o(), p, dets, G8, { dt: DT }), ubp = PA.backproject(o(), p.map(q => PA.ubpTerm(q, DT)), dets, G8, { dt: DT }), need = Math.ceil(2 * TAU * 6 * 2.5 / C0);
+      const dr = m => { const mx = top99(m); return (g, w) => { const k = w / 26, X = x => w / 2 + x * k; g.fillStyle = WELL; g.fillRect(0, 0, w, w); g.save(); g.beginPath(); g.arc(w / 2, w / 2, 8 * k, 0, TAU); g.clip(); g.drawImage(raster(m, 129, 129, IMG, v => v <= 0 ? 0 : v / mx), X(-8.0625), X(-8.0625), 16.125 * k, 16.125 * k); g.restore(); g.fillStyle = SOUND; for (const d of dets) { g.beginPath(); g.arc(X(d.x), X(d.y), S.nd > 150 ? 1.6 : 3, 0, TAU); g.fill(); } colorBar(g, w, w, IMG, '0', 'max'); }; }; this.out = { das, ubp };
+      return { L: dr(das), R: dr(ubp), lt: ['Delay and sum', 'Raw pressure'], rt: ['Universal back-projection', 'Filtered pressure'], say: S.nd < 60 ? `With ${S.nd} detectors the arcs no longer cancel, and streaks fill the background.` : S.nd < need ? `${S.nd} detectors keep the middle clean. Away from the center, streaks remain: about ${need} would be needed for 2.5 MHz sound.` : S.noise >= 30 ? 'The derivative filter boosts high frequencies, so it amplifies noise. In practice it is always combined with a band limit.' : `Delay and sum lights up beside the vessels, not on them, because each pressure pulse crosses zero at the vessel's center. The filtered version puts the peak where the vessel is.` };
+    },
+    ass: ['Ideal point detectors on a 24 mm ring, uniform light, 1,500 m/s everywhere.', 'Each image is scaled to its own maximum, so compare shapes, not brightness.', 'Noise is white, before any filter. No band limit is applied, to show the effect of the derivative.', 'The delay-and-sum image shows the positive part of the raw sum. Clinical beamformers often add envelope detection, which removes the sign and changes this pattern.', 'Detector count estimate: N ≈ 4π r f / c, with object radius r = 6 mm and frequency f = 2.5 MHz.'],
+    deep: () => [`<h3>The formula</h3>${eq('<i>p</i><sub>0</sub>(<b>r</b>) = ∫ <i>b</i>(<b>r</b><sub>d</sub>, <i>t</i> = |<b>r</b><sub>d</sub> − <b>r</b>| / <i>c</i>) dΩ / Ω<sub>0</sub>', 'dΩ is the solid angle of a detector element seen from r. Ω₀ is 4π for a closed surface and 2π for a plane.')}${eq('<i>b</i>(<b>r</b><sub>d</sub>, <i>t</i>) = 2<i>p</i>(<b>r</b><sub>d</sub>, <i>t</i>) − 2<i>t</i> ∂<i>p</i>(<b>r</b><sub>d</sub>, <i>t</i>) / ∂<i>t</i>', 'Xu and Wang, Physical Review E, 2005. Exact for closed spherical, planar and cylindrical surfaces.')}<p class="note">This app images one plane with a flat ring, so it averages over the in-plane angle. The result is an approximation, not the exact inverse.</p>`, `<h3>Choosing a method</h3><ul><li><b>Back-projection</b> is fast and direct. It assumes a uniform speed and good coverage.</li><li><b>Time reversal</b> replays the signals through a wave simulation, so it can include a sound-speed map. The brain example uses it.</li><li><b>Model-based iteration</b> minimizes the mismatch between measured and predicted signals. It can include detector size, bandwidth and noise, at much higher cost.</li><li><b>Learned methods</b> can suppress streaks well. They can also invent plausible vessels, so test them on data unlike the training set.</li></ul><p class="note">Few detectors in practice: <a href="https://doi.org/10.3390/app9214505">Kratkiewicz and colleagues 2019</a>, co-authored by the creator, built a 3D system from 50 single-element detectors on a hemisphere.</p>`]
+  },
+  medicine: {
+    h: 'Seeing through the skull', p: 'Bone carries sound almost twice as fast as brain. Ignore it and the arrival times are wrong by a different amount in every direction. Give the reconstruction a skull map and much of the image returns.',
+    S: { th: 5, cs: 2.8, rot: 0 }, skull: true,
+    ctl: S => [{ id: 'aTh', k: 'th', label: 'Average skull thickness', min: 0, max: 8, step: 1, sound: 1, fmt: v => v ? v + ' mm' : 'No skull' }, { id: 'aCs', k: 'cs', label: 'Skull speed used in the correction', min: 1.5, max: 3.4, step: .1, sound: 1, fmt: v => (v * 1000).toFixed(0) + ' m/s' }, { id: 'aRo', k: 'rot', label: 'Skull map rotated by', min: 0, max: 30, step: 2, sound: 1, fmt: v => v + '°' }],
+    ass: ['Two-dimensional full-wave simulation on a 0.4 mm grid, with reflection and refraction at the bone. Reconstruction by time reversal on a separate 0.5 mm grid.', 'Skull: 2,800 m/s and 1,800 kg/m³. Brain and water: 1,500 m/s and 1,000 kg/m³. The skull is uniform, 35% to 50% thicker at one end than its average and thinner elsewhere.', 'Bone is treated as a fluid. Shear waves, sound absorption in bone, and light lost in scalp and skull are all left out. All three make the real problem harder.', 'The head is a reduced-scale phantom, 82 × 70 mm, with 240 detectors all the way around. An adult head is larger and cannot be fully surrounded.', 'Vessel width is about 2.4 mm, so most of the sound is below 0.6 MHz. No noise is added.', 'Match is the correlation between the image and the true vessels over the central 60 mm.'],
+    deep: () => [`<h3>What the correction needs</h3><p>A map of bone thickness and speed, usually estimated from a CT scan and lined up with the photoacoustic data. Rotate the map or change its speed above to see how forgiving that is.</p>${eq('Δ<i>t</i> ≈ <i>d</i> (1/<i>c</i><sub>skull</sub> − 1/<i>c</i><sub>brain</sub>)', 'Time shift for a path of length d in bone. For 5 mm: about −1.5 µs, the same as 2.3 mm of brain.')}<p class="note">Method after <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3381039">Huang and colleagues 2012</a>, who corrected images through primate skulls about 3 mm thick.</p>`, `<h3>How far this has come</h3><ul><li>In 2021, a 1,024-element system <a href="https://www.nature.com/articles/s41551-021-00735-8">mapped brain function</a> in patients missing part of the skull and compared it with 7 T functional MRI.</li><li>A <a href="https://arxiv.org/abs/2206.00248">2022 preprint</a> reported first functional responses through intact bone in one of these patients. Its authors call the results preliminary.</li><li>Bone also absorbs high frequencies and blocks light. Correcting the speed cannot bring back sound or light that never got through.</li></ul><p class="note">From the creator's group: <a href="https://doi.org/10.1109/JSEN.2025.3551258">Saint-Martin and colleagues 2025</a> simulate skull aberrations using μCT images of real bone, and <a href="https://doi.org/10.1117/12.3080918">Ranjbaran and colleagues 2026</a> correct skull distortion with full-waveform inversion.</p>`]
+  }
+};
+const drawA = {}; ['aL', 'aR', 'aC'].forEach(id => reg(id, (g, w, h) => drawA[id]?.(g, w, h)));
+function show(o) { drawA.aL = o.L; drawA.aR = o.R; drawA.aC = o.X; $('aLt').textContent = o.lt[0]; $('aLs').textContent = o.lt[1]; $('aRt').textContent = o.rt[0]; $('aRs').textContent = o.rt[1]; $('aL').setAttribute('aria-label', o.lt.join(', ')); $('aR').setAttribute('aria-label', o.rt.join(', ') + '. ' + o.say); if (o.xt) { $('aXt').textContent = o.xt[0]; $('aXs').textContent = o.xt[1]; $('aC').setAttribute('aria-label', o.xt.join('. ')); } $('aSay').textContent = o.say; ['aL', 'aR', 'aC'].forEach(paint); }
+const cur = () => exps[topic.advanced];
+function deepText() { const e = cur(); $('aDeep').innerHTML = e.deep(e.out || {}).map(s => `<div>${s}</div>`).join(''); }
+const runA = later(() => { const e = cur(); if (e.skull) return skullRun(); show(e.run(e.S)); if (topic.advanced === 'light') deepText(); });
+function advanced(focus) {
+  const e = cur(); $('aTabs').innerHTML = tabHTML('advanced', topic.advanced); $('aPanel').setAttribute('aria-labelledby', 'advanced-tab-' + topic.advanced); if (focus) $('advanced-tab-' + topic.advanced).focus();
+  $('aH').textContent = e.h; $('aP').textContent = e.p; $('aAss').innerHTML = e.ass.map(s => `<li>${s}</li>`).join(''); $('exp').classList.toggle('tri', !!e.skull); $('advWave').hidden = !e.skull; $('aX').hidden = !e.wide; for (const f of ['fL', 'fR']) $(f).className = e.wide ? 'wide' : 'sq';
+  controls($('aCtl'), e.ctl(e.S), e.S, runA); drawA.aL = drawA.aR = drawA.aC = null; $('aSay').textContent = ''; if (e.skull) { skullRun(); } else show(e.run(e.S)); deepText();
+}
+tabEvents($('aTabs'), (t, f) => { topic.advanced = t; setHash(); advanced(f); });
+
+// skull: worker, with a main-thread fallback
+const SK = { frames: [], busy: false, want: null, i: 8, res: null, lab: skullLab(), fwdKey: null, anim: 0 };
+SK.truth = SK.lab.truthCrop();
+const wkSrc = `${skullLab.toString()};const S=skullLab(),T=S.truthCrop();let F=null,key=null,un=null;onmessage=e=>{const q=e.data;if(key!==q.th){F=S.forward(q.th,(p,m,t)=>postMessage({frame:p,m,t,th:q.th}));key=q.th;un=S.reverse(F,q.th,1.5,0,false);postMessage({un,cu:S.corr(un,T),th:q.th})}const c=S.reverse(F,q.th,q.cs,q.rot*Math.PI/180,true);postMessage({co:c,cc:S.corr(c,T),q})}`;
+function skullPost(q) {
+  if (SK.fallback) { setTimeout(() => { const S = SK.lab; if (SK.fwdKey !== q.th) { SK.F = S.forward(q.th, (p, m, t) => skullMsg({ frame: p, m, t, th: q.th })); SK.fwdKey = q.th; const un = S.reverse(SK.F, q.th, 1.5, 0, false); skullMsg({ un, cu: S.corr(un, SK.truth), th: q.th }); } const co = S.reverse(SK.F, q.th, q.cs, q.rot * Math.PI / 180, true); skullMsg({ co, cc: S.corr(co, SK.truth), q }); }, 30); return; }
+  if (!SK.w) { try { SK.w = new Worker(URL.createObjectURL(new Blob([wkSrc], { type: 'text/javascript' }))); SK.w.onmessage = e => skullMsg(e.data); SK.w.onerror = () => { SK.fallback = true; SK.w = null; skullPost(SK.cur); }; } catch { SK.fallback = true; return skullPost(q); } } SK.w.postMessage(q);
+}
+function skullRun() { const q = { ...exps.medicine.S }; if (SK.res && !SK.busy && JSON.stringify(SK.res.q) === JSON.stringify(q)) return skullShow(); if (SK.busy) { SK.want = q; return; } SK.busy = true; SK.cur = q; if (SK.th !== q.th) { SK.frames = []; SK.th = q.th; SK.res = null; } $('aSay').textContent = 'Simulating the wave and rebuilding the image. This takes a second or two.'; skullPost(q); if (SK.res) skullShow(true); else show0(); }
+const show0 = () => { drawA.aL = drawA.aR = (g, w) => { g.fillStyle = WELL; g.fillRect(0, 0, w, w); text(g, 'Computing', w / 2, w / 2, { a: 'center', z: 17, c: SOFT, halo: false }); }; $('aLt').textContent = 'Skull ignored'; $('aRt').textContent = 'Skull included'; $('aLs').textContent = $('aRs').textContent = ''; paint('aL'); paint('aR'); };
+function skullMsg(m) {
+  if (m.frame) { SK.frames.push(m); if (topic.advanced === 'medicine') { $('wScrub').max = Math.max(1, SK.frames.length - 1); paint('aWave'); } return; }
+  if (m.un) { SK.un = m.un; SK.cu = m.cu; if (!mq.matches && topic.advanced === 'medicine') playWave(); return; }
+  SK.res = { co: m.co, cc: m.cc, un: SK.un, cu: SK.cu, q: m.q }; SK.busy = false; if (SK.want) { const w = SK.want; SK.want = null; if (JSON.stringify(w) !== JSON.stringify(m.q)) { if (topic.advanced === 'medicine') skullShow(true); return skullRun(); } } if (topic.advanced === 'medicine' && level === 'advanced') skullShow();
+}
+function skullShow(partial) { const r = SK.res, mx = Math.max(top99(r.un), top99(r.co)), dr = m => (g, w) => { const k = w / 60.5; g.drawImage(raster(m, 121, 121, IMG, v => v / mx), 0, 0, w, w); scaleBar(g, w, w, k, 10); colorBar(g, w, w, IMG, '0', 'max'); }, a = Math.round(r.cu * 100), b = Math.round(r.cc * 100), q = r.q;
+  const say = q.th === 0 ? 'With no skull, both reconstructions work. There is nothing to correct.' : b - a > 12 ? `Match with the true vessels rises from ${a}% to ${b}% when the skull is included.${b < 85 ? ' The map is not quite right, so some blur remains.' : ''}` : b >= a ? `Match goes from ${a}% to ${b}%. ${a > 85 ? 'This skull is thin enough to do little harm.' : 'This skull map gives little benefit.'}` : `Match falls from ${a}% to ${b}%. A wrong skull map can be worse than none.`;
+  const o = { L: dr(r.un), R: dr(r.co), lt: ['Skull ignored', `Match ${a}%`], rt: ['Skull included', `Match ${b}%`], say: partial ? $('aSay').textContent : say }; show(o); paint('aWave'); }
+function playWave() { cancelAnimationFrame(SK.anim); let t0 = performance.now(); const f = n => { SK.i = Math.min(SK.frames.length - 1, (n - t0) / 90 | 0); $('wScrub').value = SK.i; paint('aWave'); if (SK.i < SK.frames.length - 1 && topic.advanced === 'medicine') SK.anim = requestAnimationFrame(f); else { SK.i = Math.min(14, SK.frames.length - 1); $('wScrub').value = SK.i; paint('aWave'); } }; SK.anim = requestAnimationFrame(f); }
+$('wScrub').oninput = e => { cancelAnimationFrame(SK.anim); SK.i = +e.target.value; paint('aWave'); };
+reg('aWave', (g, w) => { const L = SK.lab, k = w / (2 * L.HALF), X = x => (x + L.HALF) * k; g.fillStyle = '#250612'; g.fillRect(0, 0, w, w); const th = exps.medicine.S.th, el = (n, d, f) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, r = 1 / Math.sqrt((Math.cos(a) / L.A) ** 2 + (Math.sin(a) / L.B) ** 2) - (d ? L.thick(a, th) : 0); g.lineTo(X(r * Math.cos(a)), X(r * Math.sin(a))); } };
+  if (th > 0) { el(120, 0); g.fillStyle = '#f1dccb'; g.fill(); } el(120, 1); g.fillStyle = '#7a3040'; g.fill(); const fr = SK.frames[Math.min(SK.i, SK.frames.length - 1)];
+  if (fr) { const m = fr.m; let mx = 1e-6; for (const v of fr.frame) mx = Math.max(mx, Math.abs(v)); mx *= .7; const c = raster.wv ||= document.createElement('canvas'); c.width = c.height = m; const q = c.getContext('2d'), d = q.createImageData(m, m); for (let i = 0; i < m * m; i++) { const v = clamp(fr.frame[i] / mx, -1, 1), z = i * 4; if (v > 0) { d.data[z] = 150; d.data[z + 1] = 240; d.data[z + 2] = 250; } else { d.data[z] = 90; d.data[z + 1] = 70; d.data[z + 2] = 235; } d.data[z + 3] = 255 * Math.pow(Math.abs(v), .7); } q.putImageData(d, 0, 0); g.drawImage(c, 0, 0, w, w); }
+  if (th > 0) { g.strokeStyle = '#f1dccb'; g.lineWidth = 1.5; el(120, 0); g.stroke(); el(120, 1); g.stroke(); }
+  g.strokeStyle = SOUND; g.lineWidth = 3; g.setLineDash([2, 3]); g.beginPath(); g.arc(w / 2, w / 2, L.RD * k, 0, TAU); g.stroke(); g.setLineDash([]); if (th > 0) text(g, 'Skull', X(L.A - 1), X(-31), { z: 13 }); scaleBar(g, w, w, k, 10); const s = (fr ? fr.t : 0).toFixed(0) + ' µs'; $('wT').textContent = s; $('wScrub').setAttribute('aria-valuetext', s); });
+
+/* =====================================================  ROUTING */
+let level = 'beginner';
+const setHash = () => { try { history.replaceState(null, '', '#' + level + (topic[level] ? '-' + topic[level] : '')); } catch { } };
+function setLevel(l) { if (B.demo >= 0) return; if (B.play && l !== 'beginner') B.play = false; level = l; for (const v of ['beginner', 'intermediate', 'advanced', 'about']) $('v-' + v).hidden = v !== l; document.querySelectorAll('[data-lv]').forEach(b => b.dataset.lv === l ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); if (l === 'beginner') { hero(); lessons(l); } else if (l === 'intermediate') { updI(); lessons(l); } else if (l === 'advanced') advanced(); }
+document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { setLevel(b.dataset.lv); setHash(); });
+function route() { const [l, t] = location.hash.slice(1).split('-'); if (!LES[l] && l !== 'advanced' && l !== 'about') return setLevel(level); if (TOPICS.some(x => x[0] === t)) topic[l] = t; setLevel(l); }
+// start over: every level back to its opening settings, then the first screen
+const EXP0 = JSON.stringify(Object.fromEntries(Object.entries(exps).map(([k, e]) => [k, e.S])));
+function startOver() {
+  clearTimeout(awake); document.body.classList.remove('capture', 'awake');
+  Object.assign(B, { t: -1, play: false, cov: 360, aim: 0, demo: -1, hold: 0 }); $('ghost').checked = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  Object.assign(I, I0); base = baseCtl = lockMax = null; syncI();
+  for (const [k, s] of Object.entries(JSON.parse(EXP0))) Object.assign(exps[k].S, s);
+  for (const k in topic) topic[k] = 'light';
+  document.querySelectorAll('details[open]').forEach(d => d.open = false);
+  setLevel('beginner'); setHash(); scrollTo({ top: 0, behavior: 'auto' }); $('fire').focus({ preventScroll: true });
+}
+$('reset').onclick = $('again').onclick = startOver;
+$('credit').onclick = e => { e.preventDefault(); setLevel('about'); setHash(); scrollTo({ top: 0, behavior: 'auto' }); $('main').focus({ preventScroll: true }); };
+addEventListener('hashchange', route); $('srcBtn').onclick = () => $('dlg').showModal(); $('dlgX').onclick = () => $('dlg').close(); $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
+route(); document.fonts?.ready.then(() => draws.forEach((_, id) => $(id) && paint(id)));
+window.__pa = { B, I, R2: () => R2, exps, SK, hero, advance, topic, endDemo };
+}
+</script></body></html>
